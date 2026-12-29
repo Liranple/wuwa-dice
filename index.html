@@ -1,0 +1,1983 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-esanHN2PKySWjMUMD4qJmqmc4SlZAp/RROhJj/YeLVI='; style-src 'unsafe-inline'; img-src 'self'; connect-src 'none'; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>명조 주사위 도우미</title>
+<style>
+:root{
+  --bg:#0a0a0b;--panel:#131315;--panel2:#19191c;--line:#2a2a2e;--fg:#ecebe6;--sub:#8c8a85;
+  --acc:#e9c46a;--acc2:#f4d98c;--go:#4cc38a;--stop:#f0a24b;--bad:#ef5d5d;
+  --r-common:#8a93a6;--r-rare:#4f9cf0;--r-special:#b07cf0;--r-legend:#f0b84a;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scrollbar-gutter:stable;scrollbar-color:#2c2c30 var(--bg);scrollbar-width:thin}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#28282c;border-radius:10px;border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:#3c3c42;border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-corner{background:transparent}
+.sheet .bd{scrollbar-gutter:stable;scrollbar-color:#2c2c30 transparent;scrollbar-width:thin}
+.badge.warnb{color:var(--stop)}
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+input,select{font:inherit;color:var(--fg)}
+.wrap{max-width:860px;margin:0 auto;padding:14px 14px 120px}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+header h1{font-size:18px;margin:0;font-weight:700;letter-spacing:-.2px}
+header h1 small{color:var(--sub);font-weight:500;font-size:12px;margin-left:6px}
+.iconbtn{width:38px;height:38px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:18px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.ptitle{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--sub);margin:0 0 10px;font-weight:600}
+.ptitle b{color:var(--fg);font-size:15px}
+/* 타일 */
+.deck{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.tile{position:relative;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px 4px 6px;text-align:center;transition:.12s}
+.tile:hover{border-color:#3c3c42}
+.tile img{width:100%;max-width:56px;aspect-ratio:1;object-fit:contain;display:block;margin:0 auto}
+.tile .nm{font-size:12px;line-height:1.3;margin-top:5px;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
+.tile.empty{color:var(--sub);border-style:dashed}
+.tile.empty .plus{font-size:26px;line-height:56px;height:56px}
+.rar-커먼{box-shadow:inset 0 -3px 0 var(--r-common)}.rar-레어{box-shadow:inset 0 -3px 0 var(--r-rare)}
+.rar-스페셜{box-shadow:inset 0 -3px 0 var(--r-special)}.rar-레전더리{box-shadow:inset 0 -3px 0 var(--r-legend)}
+.gear{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:8px;margin-top:8px}
+.emb{display:flex;align-items:center;gap:8px;text-align:left;padding:8px}
+.emb img{width:52px;max-width:52px;margin:0}
+.emb .nm{font-size:14px;font-weight:700;padding:0;text-align:left}
+.emb .ed{font-size:11.5px;color:#b3b1ab;margin-top:3px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lv{display:flex;gap:4px;margin-top:6px}
+.lv button{font-size:11px;padding:3px 7px;border-radius:6px;background:#232326;color:var(--sub)}
+.lv button.on{background:var(--acc);color:#1b1b1b;font-weight:700}
+.opp{display:flex;gap:12px;align-items:center}
+.opp .face{width:64px;height:64px;border-radius:14px;overflow:hidden;background:var(--panel2);border:1px solid var(--line);flex:none}
+.opp .face img{width:100%;height:100%;object-fit:cover;object-position:top}
+.opp .info{flex:1;min-width:0}
+.opp .info .nick{font-size:11.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.opp .info .nm{font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.opp .info .desc{margin-top:4px}
+.opp .info .env{font-size:12px;color:var(--sub);margin-top:3px;line-height:1.4}
+.opp .info .warn{color:var(--stop)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.seg{display:inline-flex;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
+.seg button{padding:6px 11px;border-radius:8px;font-size:13px;color:var(--sub)}
+.seg button.on{background:var(--acc);color:#1b1b1b;font-weight:700}
+.seg.wide{display:flex;width:100%}.seg.wide button{flex:1;padding:9px 6px}
+.field{display:flex;align-items:center;gap:6px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:4px 10px;font-size:13px;color:var(--sub)}
+.field input{width:84px;background:none;border:0;outline:0;font-size:16px;font-weight:700;text-align:right;padding:4px 0}
+.field select{background:none;border:0;outline:0;font-size:14px}
+.field select option{background:#131315}
+.hint{font-size:12px;color:var(--sub);margin-top:8px;line-height:1.5}
+/* 판 */
+.status{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.stat label{display:block;font-size:11px;color:var(--sub)}
+.stat input{width:100%;background:none;border:0;outline:0;font-size:22px;font-weight:800;padding:0}
+.stat .step{display:flex;align-items:center;justify-content:space-between}
+.stat .step button{width:26px;height:26px;border-radius:7px;background:#232326;color:var(--sub)}
+.stat .step span{font-size:22px;font-weight:800}
+.extras{display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 12px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12px;color:var(--sub)}
+.chip.on{border-color:var(--acc);color:var(--acc2)}
+.hpstat label span{opacity:.6;font-size:10px;margin-left:4px}
+.hpstat input{border-bottom:1px dashed transparent}.hpstat input:hover,.hpstat input:focus{border-bottom-color:var(--line)}
+.recbtn{font-size:12px;color:var(--acc2);padding:4px 10px;border-radius:8px;border:1px solid var(--acc);background:transparent}
+.rec{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.rec .rt{display:flex;align-items:center;gap:8px}.rec .rt b{font-size:15px;flex:1}
+.rec .rd{font-size:12.5px;color:var(--sub);margin:4px 0 10px;line-height:1.5}
+.rec .ri{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.rec .ri .it{display:flex;flex-direction:column;align-items:center;width:58px}
+.rec .ri .it img{width:40px;height:40px;object-fit:contain}
+.rec .ri .it span{font-size:10.5px;color:var(--sub);max-width:58px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rec .ri .sep{width:1px;height:36px;background:var(--line);margin:0 2px}
+.rec .rs{display:flex;gap:14px;margin-top:10px;font-size:12px;color:var(--sub)}.rec .rs b{color:var(--txt,#fff);font-size:13px}
+@media(max-width:520px){.rec .ri{gap:4px}.rec .ri .it{width:calc((100% - 20px)/6)}.rec .ri .it img{width:34px;height:34px}.rec .ri .it span{max-width:100%}.rec .ri .sep{display:none}.rec .ri .it.g{margin-top:4px}.rec .rs{flex-wrap:wrap;gap:4px 12px}}
+.rec .use{margin-left:auto;padding:7px 14px;border-radius:10px;background:var(--acc);color:#1b1b1b;font-weight:800;font-size:13px}
+.desc p.sc{margin-top:8px;padding:8px 10px;border-radius:8px;background:#0003;font-size:12.5px}.desc p.sc b{color:var(--acc2)}
+.status4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.status4 .stat{display:flex;flex-direction:column;min-width:0}
+.status4 .stat b{font-size:24px;font-weight:800;line-height:1.25}
+.status4 .stat small{font-size:11.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.status4 .stat small em{font-style:normal;color:var(--acc2);font-weight:700}
+.status4 .stat input{font-size:24px;line-height:1.25}
+#bustTxt.lo{color:#7bd88f}#bustTxt.mid{color:var(--acc2)}#bustTxt.hi{color:#ff7a7a}
+@media(max-width:700px){.status4{grid-template-columns:1fr 1fr}.status4 .stat b,.status4 .stat input{font-size:21px}}
+.pip{display:block}.pip rect{fill:#f1ece2}.pip circle{fill:#19191c}.pip.p1 circle{fill:#d94f4f}
+.die .val .pip{width:38px;height:38px;filter:drop-shadow(0 1px 2px #0008)}
+.die .auto{position:absolute;top:5px;left:5px;font-size:10px;font-weight:700;color:#1b1b1b;background:var(--acc);border-radius:5px;padding:0 5px}
+.die.autod{cursor:default}
+.die.locked .val .pip{opacity:.9}
+.pad button{min-width:0;padding:0}.pad button .pip{width:40px;height:40px;max-width:80%}
+@media(max-width:520px){.pad{gap:6px}.pad button{height:52px}.pad button .pip{width:34px;height:34px}}
+.pad button:disabled{opacity:.25}
+.kd .pip,.alt .ks .pip{width:20px;height:20px;display:inline-block;vertical-align:middle}
+.lg-hd{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}.lg-hd b{font-size:15px}.lg-hd span{font-size:12px;color:var(--sub);flex:1}
+.lg-hd button{font-size:12px;color:var(--sub)}
+.lg-turn{border-top:1px solid var(--line);padding:9px 0}
+.lg-top{display:flex;align-items:center;gap:8px;font-size:13px}
+.lg-top .n{font-size:11px;color:var(--sub);background:var(--panel2);border-radius:6px;padding:1px 7px}
+.lg-top .r{font-weight:800}.lg-top .r.settle{color:var(--acc2)}.lg-top .r.bust{color:#ff7a7a}.lg-top .r.live{color:#d9d6cc}
+.lg-top .hp{margin-left:auto;font-size:12px;color:var(--sub)}
+.lg-rolls{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+.lg-roll{display:flex;align-items:center;gap:3px;font-size:11.5px;color:var(--sub)}
+.lg-roll .pip{width:20px;height:20px;opacity:.35}.lg-roll .pip.k{opacity:1}
+.lg-roll .g{margin-left:6px}.lg-roll .g.c{color:#7bd88f;font-weight:700}
+.lg-empty{font-size:12.5px;color:var(--sub);padding:6px 0}
+.lg-past summary{cursor:pointer;font-size:13px;color:var(--sub);padding:8px 0;border-top:1px solid var(--line)}
+.lg-match{background:var(--panel2);border-radius:10px;padding:8px 10px;margin:6px 0}
+.lg-match summary{border:0;padding:0;display:flex;gap:8px;align-items:center;color:var(--txt,#fff)}
+.lg-match summary .w{color:var(--acc2);font-weight:800}.lg-match summary .d{font-size:11px;color:var(--sub);margin-left:auto}
+.tools button:disabled{opacity:.35}
+.rcard{border-radius:16px;padding:14px 16px;border:1px solid var(--line)}
+.rcard.go{background:linear-gradient(135deg,#1d4a36,#173a2c);border-color:#2f7a57}
+.rcard.stop{background:linear-gradient(135deg,#4d3517,#3a2812);border-color:#8a5a22}
+.rcard.win{background:linear-gradient(135deg,#4a3f12,#3a3010);border-color:var(--acc)}
+.rcard.bust{background:linear-gradient(135deg,#4a1d1d,#371515);border-color:#8a2f2f}
+.rhead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.rbig{font-size:24px;font-weight:900;letter-spacing:-.4px}
+.rmet{font-size:13px;opacity:.85;margin-left:auto}
+.rmet b{font-size:15px}
+.rkeep{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.rkeep .kd{background:#0003;border-color:#ffffff30}
+.rsub{font-size:12.5px;opacity:.85;margin-top:6px;line-height:1.5}
+.rcard .cta{margin-top:12px}
+.lg-roll.ed{cursor:pointer;border-radius:6px;padding:2px 4px;margin:0 -4px}
+.lg-roll.ed:hover{background:#ffffff0d}
+.lg-roll.ed:hover::after{content:"↶ 여기서 고치기";margin-left:auto;font-size:11px;color:#d9d6cc}
+.chip.in{padding:4px 4px 4px 12px}
+.mseg{display:inline-flex;gap:2px;align-items:center;background:#0003;border-radius:999px;padding:2px}
+.mseg button{min-width:28px;height:26px;padding:0 8px;border-radius:999px;font-size:12.5px;color:var(--sub)}
+.mseg button.on{background:var(--acc);color:#1b1b1b;font-weight:800}
+.mseg b{color:var(--txt,#fff);font-size:14px}
+.msq{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+.msqhd{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}
+.msqhd b{font-size:13px}.msqhd span{font-size:12px;color:var(--sub);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msqhd button{font-size:12px;color:var(--sub);padding:4px 10px;border-radius:8px;background:var(--panel2);border:1px solid var(--line)}
+.tile.chg{outline:2px solid var(--acc);outline-offset:-2px}
+.tile:disabled{opacity:.55;cursor:default}
+.chip input[type=number]{width:44px;background:none;border:0;outline:0;font-weight:700;font-size:14px;text-align:center}
+.board{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.board.n7{grid-template-columns:repeat(7,1fr)}.board.n8{grid-template-columns:repeat(8,1fr)}
+.die{position:relative;background:var(--panel2);border:2px solid var(--line);border-radius:14px;padding:8px 4px 6px;text-align:center;transition:.12s}
+.die img.ic{width:100%;max-width:52px;aspect-ratio:1;object-fit:contain;display:block;margin:0 auto}
+.die .dn{font-size:11.5px;color:var(--sub);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
+.die .val{height:40px;display:flex;align-items:center;justify-content:center;margin-top:2px}
+.die .val img{height:36px;filter:drop-shadow(0 1px 2px #000)}
+.die .val .q{width:34px;height:34px;border-radius:9px;border:1.5px dashed #3c3c42}
+.die.cur{border-color:#d9d6cc;box-shadow:0 0 0 3px #d9d6cc33}
+.die.keep{border-color:var(--acc);box-shadow:0 0 0 3px #e9c46a40;background:#2a2617}
+.die.locked{opacity:.38}
+.die.locked .val::after{content:"고정";font-size:11px;color:var(--sub)}
+.die .lock{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:6px;font-size:12px;background:#0006;color:var(--sub)}
+.pad{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:12px}
+.pad button{height:58px;border-radius:12px;background:#1f1f22;border:1px solid var(--line);display:flex;align-items:center;justify-content:center}
+.pad button img{height:34px}
+.pad button:active{transform:scale(.95)}
+.tools{display:flex;gap:8px;margin-top:10px;justify-content:flex-end}
+.tools button{font-size:13px;color:var(--sub);padding:6px 10px;border-radius:8px;background:var(--panel2);border:1px solid var(--line)}
+/* 결과 */
+.result{margin-top:12px}
+.banner{border-radius:14px;padding:14px 16px;display:flex;align-items:center;gap:14px}
+.banner .big{font-size:26px;font-weight:900;letter-spacing:-.5px}
+.banner .why{font-size:13px;opacity:.9;margin-top:2px;line-height:1.45}
+.banner.go{background:linear-gradient(135deg,#1d4a36,#173a2c);border:1px solid #2f7a57}
+.banner.stop{background:linear-gradient(135deg,#4d3517,#3a2812);border:1px solid #8a5a22}
+.banner.win{background:linear-gradient(135deg,#4a3f12,#3a3010);border:1px solid var(--acc)}
+.banner.bust{background:linear-gradient(135deg,#4a1d1d,#371515);border:1px solid #8a2f2f}
+.banner img{width:48px;height:48px}
+.keeprow{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}
+.kd{display:flex;align-items:center;gap:6px;background:#2a2617;border:1px solid var(--acc);border-radius:10px;padding:4px 8px 4px 4px}
+.kd img{width:30px;height:30px;object-fit:contain}
+.kd b{font-size:18px}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.num{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.num label{font-size:11px;color:var(--sub);display:block}
+.num b{font-size:18px}
+.num small{color:var(--sub);font-size:11px;margin-left:3px}
+.cta{display:block;width:100%;margin-top:12px;padding:15px;border-radius:14px;background:var(--acc);color:#1b1b1b;font-weight:800;font-size:16px}
+.btn2{display:flex;gap:8px;margin-top:12px}.btn2 .cta{margin-top:0;flex:1}.btn2 .cta small{display:block;font-size:12px;font-weight:600;opacity:.8;margin-top:2px}
+.cta.ghost{background:var(--panel2);color:var(--fg);border:1px solid var(--line);font-weight:600;font-size:14px;padding:11px}
+details.alts{margin-top:10px}
+.alt.on{border-color:var(--acc);background:#2a2a1f}
+.rnums{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.rnums div{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12px;color:var(--sub)}.rnums b{display:block;color:var(--fg);font-size:15px;margin-top:2px}.rnums .rec{border-color:var(--acc)}
+details.alts summary{cursor:pointer;color:var(--sub);font-size:13px;list-style:none;padding:6px 2px}
+details.alts summary::before{content:"▸ ";}
+details.alts[open] summary::before{content:"▾ ";}
+.alt{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:7px 10px;margin-top:6px;font-size:13px}
+.alt .ks{display:flex;gap:3px;flex:1;flex-wrap:wrap;align-items:center}
+.alt .ks span{display:inline-flex;align-items:center;gap:2px;background:#232326;border-radius:6px;padding:1px 5px 1px 2px}
+.alt .ks img{width:20px;height:20px}
+.alt .tag{font-size:11px;padding:2px 7px;border-radius:6px}
+.tag.go{background:#1d4a36;color:#8be0b6}.tag.stop{background:#4d3517;color:#f6c48a}.tag.win{background:#4a3f12;color:var(--acc2)}
+.alt .v{min-width:64px;text-align:right;font-weight:700}
+.loading{padding:22px;text-align:center;color:var(--sub);font-size:14px}
+.note{font-size:12px;color:var(--stop);margin-top:8px}
+/* 모달 */
+.modal{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;justify-content:center;z-index:50}
+.modal.open{display:flex}
+.sheet{background:var(--panel);border:1px solid var(--line);border-radius:18px 18px 0 0;width:100%;max-width:860px;max-height:86vh;display:flex;flex-direction:column}
+@media(min-width:700px){.modal{align-items:center}.sheet{border-radius:18px;max-height:80vh}}
+.sheet .hd{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line)}
+.sheet .hd b{font-size:16px}
+.sheet .bd{overflow:auto;padding:12px 16px 18px}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.filters button{font-size:12px;padding:5px 10px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);color:var(--sub)}
+.filters button.on{border-color:var(--acc);color:var(--acc2)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.card{display:flex;gap:10px;align-items:flex-start;text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px}
+.card img{width:46px;height:46px;object-fit:contain;flex:none}
+.card .body{flex:1;min-width:0}
+.card .t{font-size:14px;font-weight:700;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .nick{font-size:11px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .meta{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+.badge{font-size:10.5px;padding:1px 6px;border-radius:5px;background:#232326;color:#b3b1ab;white-space:nowrap}
+.badge.r-레전더리{color:var(--r-legend)}.badge.r-스페셜{color:var(--r-special)}.badge.r-레어{color:var(--r-rare)}.badge.r-커먼{color:var(--r-common)}
+.desc{font-size:12.5px;color:#c6c4be;margin-top:6px;line-height:1.6;word-break:keep-all}
+.desc b.n{color:var(--acc2);font-weight:700}
+.desc b.kw{color:#fff;font-weight:600}
+.desc .lvh{display:inline-block;font-size:10.5px;font-weight:700;color:#1b1b1b;background:var(--acc);border-radius:4px;padding:0 5px;margin-right:4px}
+.desc p{margin:0}
+.card.sel{border-color:var(--acc);background:#2a2617}
+.card.dis{opacity:.38}
+.card.dis:not(.uni){pointer-events:none}
+.card{position:relative}
+.card .eq{position:absolute;top:6px;right:8px;font-size:10.5px;font-weight:700;color:var(--acc2)}
+.grid.uniform{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));grid-auto-rows:72px}
+.card.uni{height:72px;overflow:hidden;align-items:center}
+.card.center{justify-content:center;text-align:center}
+.card.center .body{flex:none}
+.card.center .meta{justify-content:center}
+.badge.eqb{background:var(--acc);color:#1b1b1b;font-weight:700}
+.card.uni .desc.clamp{margin-top:5px;font-size:12px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card.focus{border-color:#d9d6cc;box-shadow:0 0 0 2px #d9d6cc55}
+.card.sel.focus{border-color:var(--acc)}
+.sheet .ft{border-top:1px solid var(--line);padding:12px 16px 14px;background:#101012;border-radius:0 0 18px 18px;height:250px;flex:none;display:flex;flex-direction:column}
+#picker .sheet{height:min(860px,88vh);max-height:none}
+#picker .sheet .bd{flex:1;min-height:0}
+#picker.tallfoot .sheet .ft{height:min(470px,52vh)}
+.ft .fhead{display:flex;align-items:center;gap:10px}
+.ft .fhead img{width:44px;height:44px;object-fit:contain}
+.ft .fhead .t{font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ft .meta{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}
+.fbtn{flex:none;padding:10px 18px;border-radius:10px;background:var(--acc);color:#1b1b1b;font-weight:800;font-size:14px}
+.fbtn:disabled{background:#28282c;color:var(--sub);cursor:default}
+.ft .fdesc{flex:1;min-height:0;overflow:auto;margin-top:10px;font-size:13.5px;line-height:1.65;padding-right:4px}
+.grid.compact{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+.grid>.card{min-width:0}
+.grid.compact .card{align-items:center;padding:8px}
+.card.opp img{width:52px;height:52px;border-radius:10px;object-fit:cover;object-position:top}
+.sec{font-size:12px;color:var(--sub);margin:14px 0 6px;font-weight:700}
+.sec:first-child{margin-top:0}
+.setrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.setrow small{display:block;color:var(--sub);font-size:11px;margin-top:2px}
+.setrow input[type=number],.setrow input[type=text]{width:150px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px;text-align:right}
+.setupsum{display:flex;align-items:center;gap:10px;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:12px;text-align:left}
+.setupsum .mini{display:flex;gap:3px;align-items:center;flex-wrap:wrap;flex:1;min-width:0}
+.setupsum .mini img{width:26px;height:26px;object-fit:contain}
+.setupsum .mini .sep{width:1px;height:20px;background:var(--line);margin:0 4px}
+.setupsum .mini .face{width:28px;height:28px;border-radius:7px;object-fit:cover;object-position:top}
+.setupsum .lab{font-size:12px;color:var(--sub);white-space:nowrap}
+.setupsum .arrow{color:var(--sub);font-size:13px;white-space:nowrap}
+.pknote{font-size:12px;color:var(--stop);margin:-2px 0 10px}
+.die .lock{filter:grayscale(1);opacity:.55}
+.die .lock:hover{opacity:1}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1f1f22;border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:60}
+.toast.show{opacity:1}
+@media(max-width:560px){
+  .deck,.board{grid-template-columns:repeat(3,1fr)}
+  .board.n7,.board.n8{grid-template-columns:repeat(4,1fr)}
+  .grid{grid-template-columns:1fr}
+  .grid.compact{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  #picker .sheet{height:92vh}
+  .grid.uniform{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .card.uni img{width:38px;height:38px}
+  .sheet .ft{height:240px}
+  .gear{grid-template-columns:1fr 1fr 1fr}
+  .gear .emb{grid-column:1/-1}
+  .status{grid-template-columns:repeat(3,1fr)}
+  .stat input,.stat .step span{font-size:19px}
+}
+.rkl{font-size:11.5px;opacity:.7;margin-top:10px}.rkl+.rkeep{margin-top:4px}.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.opt{text-align:left;background:#0005;border:1px solid #ffffff22;border-radius:14px;padding:12px 12px 11px;color:var(--fg);cursor:pointer;font:inherit}.opt.on{background:var(--acc);color:#1b1b1b;border-color:var(--acc);box-shadow:0 4px 14px #0006}.opt .ot{font-weight:800;font-size:16px;display:flex;align-items:center;gap:6px}.opt .ot i{font-style:normal;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:#1b1b1b;color:var(--acc)}.opt .os{font-size:12.5px;opacity:.72;margin-top:2px}.opt .ov{margin-top:10px;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}.opt .ov b{font-size:24px;font-weight:900;letter-spacing:-.5px}.opt .ov span{font-size:11.5px;opacity:.72}.opt .om{font-size:11.5px;opacity:.72;margin-top:4px;line-height:1.45}.opt:active{transform:scale(.98)}
+body{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}input,textarea{-webkit-user-select:text;user-select:text}button{touch-action:manipulation}.status4{grid-template-columns:repeat(3,1fr)!important}.tools button{white-space:nowrap}.card.opp .t{white-space:normal;line-height:1.25}.opt{position:relative}.opt .ot i{position:absolute;top:-9px;right:10px}.opts .opt .ov{margin-top:8px}
+.die.locked .val::after{content:none}
+#pad{display:none!important}
+#faceTitle .fcnt{margin-left:8px;font-size:12px;font-weight:500;opacity:.6}.sheet.face{max-width:420px}#faceTitle{display:flex;align-items:center;gap:8px}#faceTitle img{width:28px;height:28px;object-fit:contain}.facegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:4px 2px 8px}.facegrid button{aspect-ratio:1;border-radius:16px;background:var(--panel2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center}.facegrid button .pip{width:58%;height:58%}.facegrid button.on{border-color:var(--acc);box-shadow:0 0 0 3px #e9c46a40}.facegrid button:disabled{opacity:.2}.facegrid button:active{transform:scale(.95)}
+
+/* ======================= 애니메이션 ======================= */
+button{transition:transform .09s ease,background-color .15s,border-color .15s,opacity .15s,box-shadow .2s}
+button:active:not(:disabled){transform:scale(.96)}
+.die{transition:transform .12s,border-color .18s,box-shadow .25s,background-color .25s,opacity .25s}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes facein{0%{transform:scale(.4) rotate(-25deg);opacity:0}70%{transform:scale(1.12) rotate(4deg);opacity:1}100%{transform:scale(1) rotate(0)}}
+@keyframes rollin{0%{transform:rotate(0)}20%{transform:rotate(-5deg) scale(.97)}45%{transform:rotate(4deg)}70%{transform:rotate(-2deg)}100%{transform:rotate(0)}}
+@keyframes lockin{0%{transform:scale(1)}50%{transform:scale(.94)}100%{transform:scale(1)}}
+@keyframes keepin{0%{box-shadow:0 0 0 0 #e9c46a00}40%{box-shadow:0 0 0 7px #e9c46a55}100%{box-shadow:0 0 0 3px #e9c46a40}}
+@keyframes tap{0%{transform:scale(1)}50%{transform:scale(.95)}100%{transform:scale(1)}}
+.pop{animation:pop .32s cubic-bezier(.3,1.6,.5,1)}
+.die.pop .val .pip,.die.pop .val img{animation:facein .34s cubic-bezier(.3,1.4,.5,1)}
+.die.rollin{animation:rollin .42s ease}
+.die.lockin{animation:lockin .3s ease}
+.die.keepin{animation:keepin .5s ease}
+.die.tap{animation:tap .16s ease}
+@keyframes cardin{0%{opacity:0;transform:translateY(10px) scale(.98)}100%{opacity:1;transform:none}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
+@keyframes winglow{0%,100%{box-shadow:0 0 0 0 #e9c46a00}50%{box-shadow:0 0 0 6px #e9c46a40}}
+@keyframes combo{0%{transform:scale(.85);opacity:.3}55%{transform:scale(1.07);opacity:1}100%{transform:scale(1)}}
+@keyframes recglow{0%,100%{box-shadow:0 4px 14px #0006}50%{box-shadow:0 4px 14px #0006,0 0 0 4px #e9c46a55}}
+.rcard{animation:cardin .28s cubic-bezier(.2,.8,.2,1)}
+.rcard.resel{animation:none}
+.rcard.bust{animation:cardin .2s ease,shake .42s .12s ease}
+.rcard.win{animation:cardin .28s cubic-bezier(.2,.8,.2,1),winglow 1.4s .2s ease-in-out 2}
+.rcard.combo .rbig{display:inline-block;animation:combo .5s cubic-bezier(.3,1.5,.5,1)}
+.opt.on{animation:recglow 1.5s .3s ease-in-out 2}
+.opt{transition:transform .09s,background-color .2s,box-shadow .2s,border-color .2s}
+@keyframes nup{0%{color:var(--go)}100%{}}
+@keyframes ndown{0%{color:var(--stop)}100%{}}
+.nup{animation:nup .7s ease}.ndown{animation:ndown .7s ease}
+@keyframes hit{0%,100%{transform:none}25%{transform:translateX(-5px)}50%{transform:translateX(4px);border-color:var(--bad)}75%{transform:translateX(-2px)}}
+.stat.hit{animation:hit .4s ease}
+@keyframes floatup{0%{opacity:0;transform:translate(-50%,6px) scale(.9)}20%{opacity:1;transform:translate(-50%,-6px) scale(1.05)}100%{opacity:0;transform:translate(-50%,-38px) scale(1)}}
+.floattx{position:absolute;z-index:70;pointer-events:none;font-weight:900;font-size:20px;transform:translate(-50%,0);animation:floatup 1.05s ease-out forwards;text-shadow:0 2px 6px #000a}
+.floattx.dmg{color:var(--bad)}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes sheetin{from{transform:translateY(24px);opacity:.4}to{transform:none;opacity:1}}
+@keyframes fadeout{from{opacity:1}to{opacity:0}}
+@keyframes sheetout{from{transform:none;opacity:1}to{transform:translateY(18px);opacity:0}}
+.modal.open{animation:fadein .18s ease}
+.modal.open .sheet{animation:sheetin .24s cubic-bezier(.2,.8,.2,1)}
+.modal.closing{animation:fadeout .17s ease forwards;pointer-events:none}
+.modal.closing .sheet{animation:sheetout .17s ease forwards}
+.toast{transform:translate(-50%,14px)}
+.toast.show{transform:translate(-50%,0)}
+@keyframes rowin{0%{opacity:0;transform:translateX(-18px);background:#e9c46a00}35%{opacity:1;transform:none;background:#e9c46a2e}100%{background:#e9c46a00}}
+.rowin{animation:rowin .9s ease;border-radius:8px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading{display:flex;align-items:center;justify-content:center;gap:8px}
+.loading .spin{width:16px;height:16px;border-radius:50%;border:2px solid #ffffff30;border-top-color:var(--acc);animation:spin .7s linear infinite}
+.facegrid button{transition:transform .09s,border-color .15s,background-color .15s}
+.facegrid button:hover:not(:disabled){border-color:#d9d6cc}
+.chip{transition:background-color .2s,color .2s}
+#bustTxt{transition:color .3s}
+
+.loading{flex-wrap:wrap}.loading .spin{will-change:transform}.lbar{flex-basis:100%;height:4px;border-radius:4px;background:#ffffff14;overflow:hidden;margin-top:10px}.lbar i{display:block;height:100%;width:0;background:var(--acc);border-radius:4px;transition:width .15s ease}
+#askModal{align-items:center!important;padding:16px}.sheet.ask{max-width:360px;height:auto!important;max-height:none;border-radius:18px!important}.sheet.ask .bd{padding:22px 18px 18px}#askMsg{margin:0 0 4px;font-size:15.5px;line-height:1.55;white-space:pre-line;text-align:center}.cta.danger{background:var(--bad);color:#fff}
+
+/* 마우스 호버 (마우스가 있는 기기에서만) */
+@media (hover:hover){
+ .tile:not(:disabled):hover,.die:not(.locked):hover,.card:not(.dis):hover,.alt:hover,.facegrid button:not(:disabled):hover{transform:translateY(-2px);border-color:#56565d;box-shadow:0 6px 16px #0007}
+ .die.keep:hover{border-color:var(--acc)}
+ .opt:hover{transform:translateY(-2px);box-shadow:0 8px 20px #0008}
+ .opt:not(.on):hover{border-color:#ffffff55;background:#0007}
+ .opt.on:hover{filter:brightness(1.06)}
+ .cta:hover{filter:brightness(1.08)}
+ .tools button:not(:disabled):hover,.iconbtn:hover,.chip button:hover,.lv button:hover{background:#2a3347;color:var(--fg);border-color:#56565d}
+ .lg-roll.ed:hover{background:#ffffff0d;border-radius:8px}
+ #oppBox .face:hover,#oppBox .info:hover{filter:brightness(1.12)}
+ summary:hover{color:var(--fg)}
+}
+.tile,.card,.alt,.iconbtn,.lg-roll,.chip button,.lv button{transition:transform .15s ease,border-color .15s,box-shadow .2s,background-color .15s,filter .15s,color .15s}
+.die{transition:transform .15s ease,border-color .18s,box-shadow .25s,background-color .25s,opacity .25s}
+.ft .fhead{height:48px}.ft .fhead .noimg{width:44px;height:44px;flex:none;border-radius:10px;border:1.5px dashed #3c3c42}#out{min-height:190px}#out .rcard,#out .outph,#out .loading{min-height:190px}.outph{display:flex;align-items:center;justify-content:center;border:1.5px dashed var(--line);border-radius:16px;color:var(--sub);font-size:13.5px;text-align:center;padding:16px}#out .loading{border:1px solid var(--line);border-radius:16px;align-content:center}.rcard{display:flex;flex-direction:column}.rcard .opts{margin-top:auto;padding-top:12px}
+.tile.emb{min-height:95px}
+.extras{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.extras::-webkit-scrollbar{display:none}.extras .chip{flex:none}
+#oppBox{align-items:flex-start}#oppBox .info{padding-top:2px}
+#setupBox{display:grid;grid-template-rows:1fr;transition:grid-template-rows .34s cubic-bezier(.2,.8,.2,1),opacity .26s ease;opacity:1}#setupBox.closed{grid-template-rows:0fr;opacity:0}#setupBox>.sbin{min-height:0;overflow:hidden}#setupBox.closed>.sbin{visibility:hidden;transition:visibility 0s .34s}.setupsum:active:not(:disabled){transform:none}.setupsum{transition:background-color .15s,border-color .15s}@media (hover:hover){.setupsum:hover{background:#19191b;border-color:#3c3c42}.setupsum:hover .arrow{color:var(--fg)}}.setupsum:active{background:#1c1c1f}.setupsum .arrow{display:flex;align-items:center;gap:6px;transition:color .15s}.setupsum .chev{display:inline-block;width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .34s cubic-bezier(.2,.8,.2,1)}.setupsum.open .chev{transform:rotate(-135deg) translate(-2px,-1px)}
+.pbtns{display:flex;gap:6px}.recbtn.sub{color:var(--fg);border-color:var(--line)}.sheet.saved{height:auto!important;max-height:86vh}.savebar{display:flex;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line)}.savebar input{flex:1;min-width:0;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;outline:0;font-size:14px}.savebar input:focus{border-color:#d9d6cc}.sv-empty{color:var(--sub);font-size:13.5px;text-align:center;padding:28px 0}.rec .rt .del{font-size:12px;color:var(--sub);padding:6px 10px;border-radius:8px;border:1px solid var(--line)}.rec .rt .use.on{background:transparent;color:var(--acc2);border:1px solid var(--acc);cursor:default}#askModal{z-index:55}
+
+/* 덱 목록(저장한 덱·추천 덱) 글씨·여백 정리 */
+.rec{border-color:var(--line)!important;border-radius:16px;padding:14px 14px 12px;margin-bottom:12px}
+.rec .rt{gap:6px;margin-bottom:12px;min-height:32px}
+.rec .rt b{font-size:15.5px;font-weight:800;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+
+
+
+.rec .use,.rec .rt .del{height:32px;display:inline-flex;align-items:center;justify-content:center;padding:0 14px;border-radius:9px;font-size:12.5px}
+.rec .rt .del{color:var(--sub);border:1px solid var(--line);background:transparent;font-weight:600}
+.savebar{padding:14px 16px;gap:8px}
+.savebar input{height:44px;font-size:14.5px;padding:0 14px;border-radius:12px}
+.savebar .fbtn{height:44px;padding:0 16px;border-radius:12px;white-space:nowrap}
+.sheet.saved .bd{padding:14px 16px 18px}
+.sv-empty{padding:40px 0;font-size:14px}
+/* 애니메이션 */
+@keyframes recin{0%{opacity:0;transform:translateY(22px) scale(.96)}70%{opacity:1;transform:translateY(-2px) scale(1.005)}100%{opacity:1;transform:none}}
+.rec.stag{animation:recin .46s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i) * 60ms)}
+@keyframes fresh{0%{opacity:0;transform:translateY(-10px) scale(.98);box-shadow:0 0 0 0 #e9c46a00}35%{opacity:1;transform:none;box-shadow:0 0 0 3px #e9c46a80}100%{box-shadow:0 0 0 0 #e9c46a00}}
+.rec.fresh{animation:fresh .9s ease backwards}
+@keyframes goneout{to{opacity:0;transform:translateX(24px);max-height:0;padding-top:0;padding-bottom:0;margin-bottom:0;border-width:0}}
+.rec.gone{animation:goneout .26s ease forwards;overflow:hidden}
+@keyframes nope{0%,100%{transform:none}25%{transform:translateX(-5px)}50%{transform:translateX(4px)}75%{transform:translateX(-2px)}}
+.nope{animation:nope .35s ease}
+@media (hover:hover){.rec .rt .del:hover{color:var(--bad);border-color:#ef5d5d80}.rec{transition:border-color .15s}.rec:hover{border-color:#3c3c42!important}}
+/* 덱 이름·버튼 줄을 아이콘 줄 양끝과 맞춤 */
+/* 덱 구성은 한 줄: 주사위 6 | 휘장 + 소장품 (이름은 마우스를 올리면) */
+.rec .rt{padding-left:9px}@media(max-width:520px){.rec .rt{padding:0 max(0px,calc((100% - 20px) / 12 - 17px))}}
+.tip{position:fixed;z-index:80;left:0;top:0;max-width:280px;padding:9px 12px;border-radius:10px;background:#0e0e10;border:1px solid #3a3a40;color:var(--fg);font-size:12.5px;line-height:1.55;box-shadow:0 10px 28px #000a;pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .14s ease,transform .14s ease;white-space:pre-line;word-break:keep-all}.tip.show{opacity:1;transform:none}.tip.below{transform:translateY(-4px)}.tip.below.show{transform:none}.tip::after{content:"";position:absolute;left:var(--ax,50%);bottom:-6px;width:10px;height:10px;background:#0e0e10;border-right:1px solid #3a3a40;border-bottom:1px solid #3a3a40;transform:translateX(-50%) rotate(45deg)}.tip.below::after{bottom:auto;top:-6px;transform:translateX(-50%) rotate(225deg)}
+
+/* 덱 목록 카드·버튼 호버 강조 */
+.rec{transition:transform .2s cubic-bezier(.2,.8,.2,1),border-color .2s,box-shadow .25s,background-color .2s!important}
+.rec .ri .it img{transition:transform .22s cubic-bezier(.3,1.4,.5,1)}
+.rec .use,.rec .rt .del{transition:transform .14s ease,background-color .15s,border-color .15s,color .15s,box-shadow .2s,filter .15s}
+@media (hover:hover){
+ .rec:hover{transform:translateY(-3px);border-color:#e9c46a66!important;background:#1d1d20;box-shadow:0 12px 28px #0009}
+ .rec:hover .ri .it img{transform:translateY(-2px)}
+ .rec:hover .ri .it:nth-child(2) img{transition-delay:.02s}.rec:hover .ri .it:nth-child(3) img{transition-delay:.04s}.rec:hover .ri .it:nth-child(4) img{transition-delay:.06s}.rec:hover .ri .it:nth-child(5) img{transition-delay:.08s}.rec:hover .ri .it:nth-child(6) img{transition-delay:.1s}
+ .rec .use:not(:disabled):hover{transform:translateY(-1px);filter:brightness(1.1);box-shadow:0 6px 16px #e9c46a40}
+ .rec .rt .del:hover{background:#ef5d5d1a;color:var(--bad)!important;border-color:#ef5d5d99!important;transform:translateY(-1px)}
+ .recbtn:hover{transform:translateY(-1px);box-shadow:0 4px 12px #0007}
+ .recbtn:not(.sub):hover{background:#e9c46a1f}
+ .recbtn.sub:hover{background:#ffffff0d;border-color:#56565d}
+ .savebar .fbtn:hover{filter:brightness(1.1);transform:translateY(-1px);box-shadow:0 6px 16px #e9c46a40}
+}
+.rec .use:active:not(:disabled),.rec .rt .del:active,.recbtn:active,.savebar .fbtn:active{transform:scale(.95)!important}
+@keyframes picked{0%{box-shadow:0 0 0 0 #e9c46a00;transform:scale(1)}40%{box-shadow:0 0 0 4px #e9c46a99;transform:scale(1.015)}100%{box-shadow:0 0 0 2px #e9c46a55;transform:scale(1)}}
+.rec.picked{animation:picked .3s ease forwards;border-color:var(--acc)!important}
+
+/* ===== WW-THEME v2: 명조 「스퀘어 업」 인게임 UI 기준 =====
+   - 배경: 따뜻한 나무 테이블 + 아르데코 햇살 무늬(대결 보드)
+   - 패널: 반투명 어두운 유리 + 그라데이션 머리 띠(갤러리 화면)
+   - 주요 버튼: 흰색 알약(「Go」 버튼) / 선택: 옅은 금색 테두리
+   - 다시 던지기 = 청록(Reroll), 결산 = 금색 / 점수 숫자 = 민트(Turn Score)
+   - 알림·설명: 흰 상자(인게임 안내 말풍선) */
+:root{--bg:#0d0a08;--panel:rgba(22,19,17,.84);--panel2:#1f1c19;--line:#ffffff16;--fg:#f2efe8;--sub:#a59f95;
+ --acc:#e8c670;--acc2:#f2d68c;--go:#5fcfb5;--mint:#93e6d3;--stop:#e8c670;--sel:#eadb9c;
+ --num:"Bahnschrift","DIN Alternate","Barlow Semi Condensed","Roboto Condensed","Pretendard",sans-serif}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+ repeating-conic-gradient(from 180deg at 50% -6%,#f0c88009 0deg .7deg,#0000 .8deg 7.5deg),
+ radial-gradient(1100px 760px at 50% -80px,#4e3220 0%,#2e1f14a0 42%,#0000 80%),
+ radial-gradient(1400px 900px at 50% 115%,#20150e 0%,#0000 70%),#0d0a08}
+/* 머리글: 인게임 좌상단 타이틀처럼 간결하게 */
+header{padding:4px 2px 2px;margin-bottom:12px}
+header h1{font-size:17px;font-weight:700;letter-spacing:.3px;display:flex;align-items:baseline;gap:2px}
+header h1 small{color:#cfc8bb99;font-weight:500}
+/* 패널: 반투명 유리 + 머리 띠 */
+.panel,.setupsum{background:var(--panel);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:6px}
+.panel{padding:12px;margin-bottom:12px;box-shadow:0 10px 30px #0006}
+.ptitle,#logPanel .lg-hd{margin:-12px -12px 12px;padding:9px 12px;min-height:40px;border-radius:6px 6px 0 0;
+ background:linear-gradient(90deg,#ffffff1f 0%,#ffffff0a 55%,#ffffff03 100%);border-bottom:1px solid #ffffff10}
+.ptitle b,#logPanel .lg-hd b{color:var(--fg);font-size:14.5px;font-weight:700;letter-spacing:.3px}
+#logPanel .lg-hd{display:flex;align-items:center;gap:10px}
+.setupsum:hover{background:rgba(32,28,25,.9)}
+/* 칸(주사위·장비·선택 카드·눈 버튼): 갤러리 타일 */
+.tile,.die,.card,.facegrid button,.pad button{background:linear-gradient(180deg,#4a4540a6 0%,#2b2724b3 100%);border-color:#ffffff14;border-radius:4px!important}
+.tile.empty{background:#ffffff06}
+.tile:not(:disabled):hover,.die:not(.locked):hover,.card:not(.dis):hover,.facegrid button:hover:not(:disabled){border-color:#ffffff4d;box-shadow:0 6px 16px #0008}
+.card.sel,.die.keep,.facegrid button.on{border-color:var(--sel)!important;box-shadow:0 0 0 1px #eadb9c66,inset 0 0 18px #eadb9c22!important}
+.die.keep{background:linear-gradient(180deg,#5a5135b3,#2e2a1fcc)}
+.die.cur,.card.focus{border-color:#ffffffcc!important;box-shadow:0 0 0 2px #ffffff26!important}
+.die .auto,.badge.eqb,.desc .lvh{background:var(--sel);color:#1a1712}
+/* 상태 줄: 인게임 「Turn Score」 띠 */
+.status4{gap:0;background:linear-gradient(90deg,#0000 0%,#000000a6 14%,#000000a6 86%,#0000 100%);border-top:1px solid #ffffff12;border-bottom:1px solid #ffffff12;border-radius:0;margin:0 -12px 12px;padding:2px 12px}
+.stat{background:transparent;border:0;border-radius:0;padding:8px 10px;text-align:center;position:relative}
+.stat+.stat::before{content:"";position:absolute;left:0;top:22%;bottom:22%;width:1px;background:#ffffff1a}
+.stat label{font-size:11.5px;color:#ddd7cc;letter-spacing:.3px}
+.stat b,.stat input,.stat .step span{font-family:var(--num);font-weight:500;letter-spacing:.5px;font-variant-numeric:tabular-nums;text-align:center}
+#tPtsTxt{color:var(--mint);font-size:30px}
+.stat small{font-family:var(--num),sans-serif}
+.hpstat label::before{content:"\2665";margin-right:4px;color:#f2efe8}
+/* 칩: 인게임 「+100」 점수 칩 */
+.chip{background:#000000a0;border:1px solid #ffffff1c;border-radius:3px!important;padding:5px 10px}
+.chip b{font-family:var(--num);font-weight:600}
+/* 주요 버튼: 흰 알약 */
+.cta,.fbtn,.rec .use,.savebar .fbtn{background:#f2efe8;color:#16130f;border-radius:999px!important;font-weight:700}
+.cta:not(:disabled):hover,.fbtn:not(:disabled):hover,.rec .use:not(.on):hover{background:#fff;box-shadow:0 0 0 3px #ffffff22}
+.fbtn:disabled{background:#ffffff1a;color:var(--sub)}
+.cta.ghost{background:transparent;color:var(--fg);border:1px solid #ffffff33}
+.cta.danger{background:#e0566a;color:#fff}
+.rec .use.on{background:transparent;color:var(--sel);border:1px solid var(--sel)}
+.rec .rt .del{border-radius:999px!important}
+.recbtn{border-radius:999px!important;background:#00000066;border-color:#ffffff2a;color:var(--fg);padding:5px 12px}
+.recbtn:not(.sub){color:var(--acc2);border-color:#e8c67088}
+.tools button{background:#0000005c;border-color:#ffffff1a;border-radius:999px!important}
+.iconbtn{background:transparent!important;border:0!important;font-size:20px;color:#e9e5dc}
+.iconbtn:hover{color:#fff;transform:rotate(90deg)}
+.lv button,.seg button,.mseg button,.filters button{border-radius:3px!important}
+.lv button.on,.seg button.on,.mseg button.on{background:var(--sel);color:#1a1712}
+.filters button{background:#00000059;border-color:#ffffff1a}
+.filters button.on{border-color:var(--sel);color:var(--sel)}
+/* 추천 영역 */
+.rcard,.banner{background:linear-gradient(180deg,#0000004d,#00000080)!important;border:1px solid #ffffff1a!important;border-radius:6px!important;position:relative}
+.rcard::after{content:"";position:absolute;left:14px;right:14px;top:-1px;height:2px;background:linear-gradient(90deg,#0000,var(--rc,#0000),#0000)}
+.rcard.go{--rc:var(--go)}.rcard.stop{--rc:var(--acc)}.rcard.win{--rc:var(--acc)}.rcard.bust{--rc:#e0566a}
+.rcard.win{border-color:#e8c67099!important}
+.rbig{color:#fff;letter-spacing:.3px}
+/* 무효: 인게임 「Busted」처럼 가운데 제목 + 양옆 선 */
+.rcard.bust{border-color:#e8c67080!important;text-align:center}
+.rcard.bust .rhead{justify-content:center;flex-direction:column;align-items:center;gap:4px}
+.rcard.bust .rbig{display:flex;align-items:center;gap:12px}
+.rcard.bust .rbig::before,.rcard.bust .rbig::after{content:"";width:56px;height:1px;background:linear-gradient(90deg,#0000,#ffffff80)}
+.rcard.bust .rbig::after{transform:scaleX(-1)}
+/* 선택 버튼: 다시 던지기 = 청록(Reroll), 결산 = 금색 */
+.opt{background:#00000059;border:1px solid #ffffff1f;border-radius:6px!important}
+#doCont{--oc:var(--go)}#doSettle{--oc:var(--acc)}
+.opt:not(.on) .ot{color:var(--oc,var(--fg))}
+.opt:not(.on){border-color:color-mix(in srgb,var(--oc,#fff) 40%,transparent)}
+.opt.on{background:var(--oc,var(--acc));border-color:var(--oc,var(--acc));color:#12100d;box-shadow:0 6px 22px color-mix(in srgb,var(--oc,#000) 30%,transparent)}
+.opt .ov b{font-family:var(--num);font-weight:500;font-size:28px;letter-spacing:.3px}
+.opt .ot i{background:#12100d;color:#fff;border-radius:999px!important}
+.lbar i{background:var(--go)}
+.loading .spin{border-top-color:var(--go)}
+.outph{border-color:#ffffff1f;background:#0000002e}
+/* 다른 선택 목록 */
+.alt{background:#0000004d;border-color:#ffffff14;border-radius:4px!important}
+.alt.on{border-color:var(--sel);background:#eadb9c14}
+/* 모달: 인게임 상세 패널 */
+.modal{background:#000000b8;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.sheet{background:rgba(18,16,14,.95);border:1px solid #ffffff1c;border-radius:6px!important;box-shadow:0 24px 70px #000d}
+.sheet .hd{background:linear-gradient(90deg,#ffffff1c,#ffffff05 70%);border-bottom:1px solid #ffffff12}
+.sheet .hd b{font-size:15px;font-weight:700;letter-spacing:.3px}
+.sheet .ft{background:#0000004d;border-top:1px solid #ffffff14;border-radius:0 0 6px 6px}
+.ft .fhead .t{color:var(--acc)}
+.savebar input{background:#00000066;border-color:#ffffff1f;border-radius:999px!important}
+.rec{background:#ffffff08;border-color:#ffffff14!important;border-radius:6px!important}
+.rec:hover{border-color:#eadb9c80!important;background:#ffffff0f}
+/* 알림·설명: 인게임 흰 안내 상자 */
+.toast{background:#f3f0ea;color:#17140f;border:0;border-radius:4px!important;font-weight:600;box-shadow:0 8px 24px #0009}
+.tip{background:#f3f0ea;color:#17140f;border:0;border-radius:4px!important;box-shadow:0 8px 24px #0009}
+.tip::after{background:#f3f0ea;border:0}
+.tip *{color:inherit}
+/* 상대 */
+.opp .face{border-radius:4px!important;border-color:#ffffff26}
+/* 스크롤바 */
+html{scrollbar-color:#3a332d #0d0a08}
+::-webkit-scrollbar-thumb{background:#3a332d!important}
+#play .status4{margin-top:-12px;border-top:0;border-radius:6px 6px 0 0}
+body{background:transparent!important}
+.fsrc{margin-top:8px}
+.fsrc b{display:block;font-size:12px;color:var(--sub);font-weight:600;margin-bottom:6px;letter-spacing:.3px}
+.fsrc .sl{display:flex;align-items:center;gap:8px;background:#0000004d;border:1px solid #ffffff14;border-radius:3px;padding:5px 10px;font-size:12.5px;margin-top:4px}
+.fsrc .sl i{flex:none;width:9px;height:9px;border:2px solid var(--acc);border-radius:50% 50% 50% 0;transform:rotate(-45deg);margin:0 2px 2px}
+/* ===== /WW-THEME ===== */
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>주사위 도우미 <small>스퀘어 업·게임 오브 페이트</small></h1>
+  </header>
+
+  <button class="setupsum" id="setupSum"></button>
+  <div id="setupBox"><div class="sbin">
+  <section class="panel">
+    <div class="ptitle"><b>내 덱</b><span class="pbtns"><button id="btnSaved" class="recbtn sub">저장한 덱</button><button id="btnRec" class="recbtn">★ 추천 덱</button></span></div>
+    <div class="deck" id="deck"></div>
+    <div class="gear" id="gear"></div>
+  </section>
+
+  <section class="panel">
+    <div class="ptitle"><b>상대</b><button id="newMatch" style="font-size:12px;color:var(--sub)">↺ 새 대결</button></div>
+    <div class="opp" id="oppBox"></div>
+    <div id="oppCtl"></div>
+  </section>
+
+
+  </div></div>
+  <section class="panel" id="play">
+    <div class="status4">
+      <div class="stat"><label>이번 턴</label><b id="tPtsTxt">0</b><small id="tPtsSub">&nbsp;</small></div>
+      <div class="stat"><label>무효 확률</label><b id="bustTxt">-</b><small id="bustSub" style="display:none"></small></div>
+      <div class="stat" style="display:none"><span id="turnTxt">1</span><b id="totTxt">0</b><small id="totSub"></small></div>
+      <div class="stat hpstat"><label>상대 HP</label><input id="oppHp" type="number" inputmode="numeric" step="50" min="0" placeholder="-"><small id="hpSub">&nbsp;</small></div>
+    </div>
+    <div class="extras" id="extras"></div>
+    <div class="board" id="board"></div>
+    <div class="pad" id="pad"></div>
+    <div class="tools"><button id="btnBack" title="직전 굴림 상태로 돌아가서 잘못 넣은 눈을 고칩니다">↶ 되돌리기</button><span style="flex:1"></span><button id="btnUndo">⌫ 지우기</button><button id="btnClear">초기화</button></div>
+    <div class="result" id="out"><div class="outph">주사위를 눌러 나온 눈을 입력하세요</div></div>
+  </section>
+  <section class="panel" id="logPanel"></section>
+</div>
+
+<!-- 숨은 상태값 (계산 엔진이 읽음) -->
+<input type="hidden" id="turnNo" value="1"><input type="hidden" id="strat" value="win">
+<input type="hidden" id="phase" value="1"><input type="hidden" id="diff" value="0">
+<input type="hidden" id="heat" value="0"><input type="hidden" id="elixNum" value="0"><input type="hidden" id="marks" value="0">
+<input type="hidden" id="cursed" value="-1"><input type="hidden" id="tPts" value="0"><input type="hidden" id="thr" value="20">
+<input type="hidden" id="pairPts" value="350,100,120,150,200,250"><input type="hidden" id="st3" value="600"><input type="hidden" id="st4" value="750"><input type="hidden" id="healW" value="0.5">
+
+<div class="modal" id="picker"><div class="sheet"><div class="hd"><b id="pkTitle"></b><button class="iconbtn" data-close>✕</button></div><div class="bd" id="pkBody"></div><div class="ft" id="pkFoot"></div></div></div>
+
+<div class="modal" id="askModal"><div class="sheet ask"><div class="bd"><p id="askMsg"></p><div class="btn2"><button class="cta ghost" id="askNo">취소</button><button class="cta" id="askOk">확인</button></div></div></div></div>
+<div class="modal" id="faceModal"><div class="sheet face"><div class="hd"><b id="faceTitle"></b><button class="iconbtn" data-close>✕</button></div><div class="bd"><div class="facegrid" id="faceGrid"></div></div></div></div>
+<div class="modal" id="savedModal"><div class="sheet saved"><div class="hd"><b>저장한 덱</b><button class="iconbtn" data-close>✕</button></div><div class="savebar"><input id="saveName" maxlength="20" placeholder="덱 이름"><button class="fbtn" id="saveDo">지금 덱 저장</button></div><div class="bd" id="savedBody"></div></div></div>
+<div class="modal" id="recModal"><div class="sheet"><div class="hd"><b>추천 덱</b><button class="iconbtn" data-close>✕</button></div><div class="bd" id="recBody"></div></div></div>
+<div class="toast" id="toast"></div>
+<script>
+// ── 공개 배포용 안전장치: 저장소 접근 실패 대비 + 시작 오류 시 데이터 초기화 안내 ──
+(function(){
+  let ok=true;try{const t='__wuwaT';localStorage.setItem(t,t);localStorage.removeItem(t);}catch(e){ok=false;}
+  if(!ok){const m=new Map();const mem={getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>{m.set(k,String(v));},removeItem:k=>{m.delete(k);},clear:()=>m.clear(),key:i=>[...m.keys()][i]??null,get length(){return m.size;}};
+    try{Object.defineProperty(window,'localStorage',{value:mem,configurable:true});}catch(e){}}
+  else{const S=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){try{S.call(this,k,v);}catch(e){}};}
+  window.__wuwaBoot=false;
+  function fail(){
+    if(window.__wuwaBoot||document.getElementById('bootFail'))return;
+    const go=()=>{const b=document.createElement('div');b.id='bootFail';
+      b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;background:#2a1d1d;color:#f3e6e6;border:1px solid #7a3b3b;border-radius:12px;padding:14px 16px;font:14px/1.5 system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.5)';
+      const p=document.createElement('div');p.textContent='사이트를 여는 중 문제가 생겼어요. 예전 버전에서 저장된 데이터 때문일 수 있어요. 저장 데이터(덱·기록)를 초기화하면 대부분 해결돼요.';
+      const r=document.createElement('button');r.textContent='저장 데이터 초기화 후 새로고침';
+      r.style.cssText='margin-top:10px;padding:8px 12px;border-radius:8px;border:0;background:#c9a35b;color:#1a1408;font-weight:700;cursor:pointer';
+      r.onclick=()=>{try{Object.keys(localStorage).filter(k=>/^wuwaDice/.test(k)).forEach(k=>localStorage.removeItem(k));}catch(e){}location.reload();};
+      const c=document.createElement('button');c.textContent='닫기';
+      c.style.cssText='margin:10px 0 0 8px;padding:8px 12px;border-radius:8px;border:1px solid #7a3b3b;background:transparent;color:inherit;cursor:pointer';
+      c.onclick=()=>b.remove();b.append(p,r,c);document.body.appendChild(b);};
+    if(document.body)go();else document.addEventListener('DOMContentLoaded',go);}
+  window.addEventListener('error',fail);
+})();
+// ======================= 데이터 =======================
+const SQ=[
+ ['pale','하얀 주사위','Pale','일반','평범한 주사위'],
+ ['laurel','월계관 주사위','Laurel','전설','2/3/4/6으로 남기면 +100. 영약 숫자가 있으면 콤보 전까지 항상 그 숫자'],
+ ['goldvein','흑금색 주사위','Goldvein','전설','다른 주사위 하나의 눈을 무작위로 복사 (콤보 전까지)'],
+ ['startrace','성흔 주사위','Startrace','전설','1이 나오면 원하는 숫자로 취급 (턴당 1회)'],
+ ['magma','용암 주사위','Magma','전설','남기면 +75 (불꽃: 고열 에너지 +1, 화염 상태에서 +125)'],
+ ['gold','순금 주사위','Gold','전설','2를 싱글로 남기면 +50 (+수익 표식 수×50)'],
+ ['emerald1','비취 주사위 · Ⅰ','Emerald I','특수','1·5로 남기면 +50, 영약 숫자로 취급'],
+ ['cosmic','밤하늘 주사위','Cosmic','특수','1·5가 없는 득점 조합에 넣으면 +100'],
+ ['lapis1','청금색 주사위 · Ⅰ','Lapis I','특수','남기면 +눈×10 (영약 숫자면 ×20)'],
+ ['obsidian','흑요석 주사위','Obsidian','특수','2개 장착 시 50% 확률로 같은 눈'],
+ ['gunmetal1','주철 주사위 · Ⅰ','Gunmetal I','특수','페어·쓰리 페어·트리플 이상에 넣으면 +75'],
+ ['amethyst1','자수정 주사위 · Ⅰ','Amethyst I','특수','2개 장착 시 50% 확률로 이웃한 눈'],
+ ['rosesalt1','로즈 솔트 주사위 · Ⅰ','Rose Salt I','특수','스트레이트나 싱글로 남기면 +75'],
+ ['opaline1','오팔린 주사위 · Ⅰ','Opaline I','특수','화염 상태에서 남기면 HP 눈×100 회복'],
+ ['sardonyx1','마노 주사위 · Ⅰ','Sardonyx I','특수','화염 상태에서 남기면 즉시 눈×25 피해'],
+ ['limestone1','석회암 주사위 · Ⅰ','Limestone I','특수','남기면 고열 에너지 +2'],
+ ['diamond1','다이아 주사위 · Ⅰ','Diamond I','특수','표식 2+ & 이것만 굴리면 항상 1 또는 5'],
+ ['topaz1','황옥 주사위 · Ⅰ','Topaz I','특수','표식 1+ & 2가 나오면 싱글 +50'],
+ ['pebble1','자갈 주사위 · Ⅰ','Pebble I','특수','표식 2+면 남길 때 +100'],
+ ['emerald2','비취 주사위 · Ⅱ','Emerald II','희귀','5로 남기면 +50, 영약 숫자로 취급'],
+ ['indigo','인디고 주사위','Indigo','희귀','홀수 개 남길 때 포함되면 득점 조합 +10%'],
+ ['lapis2','청금색 주사위 · Ⅱ','Lapis II','희귀','남기면 +눈×6 (영약 숫자면 ×12)'],
+ ['ebony','흑단목 주사위','Ebony','희귀','짝수 개 남길 때 포함되면 득점 조합 +10%'],
+ ['gunmetal2','주철 주사위 · Ⅱ','Gunmetal II','희귀','페어·쓰리 페어·트리플 이상에 넣으면 +50'],
+ ['amethyst2','자수정 주사위 · Ⅱ','Amethyst II','희귀','2개 장착 시 항상 다른 눈'],
+ ['rosesalt2','로즈 솔트 주사위 · Ⅱ','Rose Salt II','희귀','스트레이트나 싱글로 남기면 +50'],
+ ['opaline2','오팔린 주사위 · Ⅱ','Opaline II','희귀','화염 상태에서 남기면 HP 눈×75 회복'],
+ ['sardonyx2','마노 주사위 · Ⅱ','Sardonyx II','희귀','화염 상태에서 남기면 즉시 눈×20 피해'],
+ ['limestone2','석회암 주사위 · Ⅱ','Limestone II','희귀','남기면 고열 에너지 +1'],
+ ['diamond2','다이아 주사위 · Ⅱ','Diamond II','희귀','표식 2+ & 이것만 굴리면 항상 홀수'],
+ ['topaz2','황옥 주사위 · Ⅱ','Topaz II','희귀','표식 1+ & 2가 나오면 싱글로 남길 수 있음 (0점)'],
+ ['pebble2','자갈 주사위 · Ⅱ','Pebble II','희귀','표식 3+면 남길 때 +100'],
+ ['turquoise','민트 주사위','Turquoise','희귀','홀수가 잘 나옴 (1·3·5 각 23.3%, 짝수 각 10.0%)'],
+ ['mint','연두 주사위','Mint','희귀','짝수가 잘 나옴 (2·4·6 각 23.3%, 홀수 각 10.0%)'],
+ ['amber','노랑 주사위','Amber','희귀','다시 굴리면 직전과 같은 눈 (턴당 1회)'],
+ ['vermilion','주황 주사위','Vermilion','희귀','다시 굴리면 직전과 다른 눈'],
+ ['smoky','연보라 주사위','Smoky','희귀','2개 장착 시 두 눈의 합이 항상 7'],
+ ['forest','초록 주사위','Forest','희귀','1·5가 잘 나옴 (1·5 각 22.5%, 나머지 각 13.75%)'],
+ ['lead','회색 주사위','Lead','희귀','페어·쓰리 페어·쿼드 이상 득점 조합만 있을 때 HP 100 회복'],
+ ['plum','보라 주사위','Plum','희귀','나머지 남긴 눈이 모두 다르면 HP 100 회복'],
+].map(([id,ko,en,r,d])=>({id,ko,en,r,d}));
+const RL={'일반':'커먼','희귀':'레어','특수':'스페셜','전설':'레전더리'};
+const SQM=Object.fromEntries(SQ.map(s=>[s.id,s]));
+const CU=[
+ ['none','없음','—','',''],
+ ['stasis','정체된 껍데기','Stasis Shell','특수','화염 상태에서 다시 굴릴 때마다 +75'],
+ ['shimmer','흐르는 별빛','Shimmer Star','특수','영약의 휘장 효과가 한 턴에 2번 발동하면 +150'],
+ ['pearl','진주 조개','Mother-of-Pearl','특수','4칸+ 스트레이트를 남기면 +150 (턴당 1회)'],
+ ['rift','기울어진 균열','Canted Rift','특수','페어 2개+를 한 번에 남기면 +150 (턴당 1회)'],
+ ['lamp','깜박이는 등불','Nether Lamp','특수','수익 표식 발동 시 150 피해'],
+ ['mech','메카 모형','Model Mech','희귀','싱글 1 +25'],
+ ['sword','모조 장검','Replica Sword','희귀','싱글 5 +25'],
+ ['bike','자전거 모형','Model Bike','희귀','스트레이트 +10%'],
+ ['clock','낡은 알람시계','Old Alarm Clock','희귀','페어·쓰리 페어·트리플 이상 +10%'],
+ ['brass','황동 열쇠','Brass Key','희귀','4개 이상 남기면 +100 (턴당 1회)'],
+ ['scarlet','빨간 열쇠','Scarlet Key','희귀','2개 이하 남기면 +100 (턴당 1회)'],
+ ['essence','에너지 결정체','Essence Crystal','희귀','이번 턴에 홀수·짝수를 모두 남겼으면 결산할 때 +100'],
+ ['prism','프리즘 파편','Prism Shard','희귀','이번 턴에 남긴 게 전부 홀수면 결산할 때 +120'],
+ ['matrix','결정체 배열','Crystal Matrix','희귀','이번 턴에 남긴 게 전부 짝수면 결산할 때 +200'],
+ ['fuel','휴대용 연료','Portable Fuel','희귀','턴 첫 트리플 이상 +120'],
+ ['rhythm','불안정한 리듬','Irregular Rhythm','희귀','턴의 3번째 남기기에 100 피해'],
+ ['hand','격려의 손','Inspiring Hand','희귀','싱글 2개만 남기면 그 점수 +30%'],
+ ['lucent','전기 결정체','Lucent Crystal','희귀','정확히 3개 남기면 +100'],
+ ['amberc','곤충 호박석','Insect Amber','희귀','주사위 3개 남기고 결산하면 +150'],
+ ['charge','미성숙한 폭탄','Unripened Explosive Charge','희귀','남긴 주사위 1개당 +10'],
+ ['cookware','휴대용 조리 도구','Compact Cookware','희귀','내 HP%가 상대보다 낮으면 모든 점수 +10%'],
+ ['knife','다용도 칼','Multi-Tool Knife','희귀','상대 HP 30% 미만이면 턴 첫 남기기 +150'],
+ ['floatie','악몽 튜브','Nightmare Floatie','희귀','무효여도 점수 15% 유지'],
+ ['recorder','녹음기','Audio Recorder','희귀','무효가 된 다음 턴 첫 남기기 +30%'],
+ ['sail','우인의 배','Fool\'s Sail','희귀','1개 남은 상태로 굴리면 +450 (대결당 1회)'],
+ ['candy','무지개 사탕','Rainbow Candy','희귀','굴릴 때마다 +30'],
+ ['phone','휴대폰','Mobile Phone','희귀','콤보 시 +100'],
+ ['stereo','휴대용 플레이어','Portable Stereo','희귀','콤보 시 현재 점수 +10% (턴당 1회)'],
+ ['camera','소형 카메라','Pocket Camera','희귀','콤보 뒤 그 턴 득점 조합 +10%'],
+ ['scout','자율 메카스카우트','Disciplined Mechascout','희귀','900 미만으로 결산하면 +150'],
+ ['oven','요리 에코','Oven Echo','희귀','1200 초과로 결산하면 +10%'],
+ ['bubble','버블 트랩','Bubble Trap','희귀','대결 첫 2턴 모든 점수 +10%'],
+ ['astrite','별의 소리 모조품','Replica Astrite','희귀','HP +400 (선택에 영향 없음)'],
+ ['world','미니어처 월드','Miniature World','희귀','모든 점수 +5%'],
+ ['horn','큰뿔 사냥 나팔','Great Hunting Horn','희귀','턴 시작 +50 (자동 반영)'],
+].map(([id,ko,en,r,d])=>({id,ko,en,r,d}));
+const CUM=Object.fromEntries(CU.map(c=>[c.id,c]));
+const EM=[
+ ['fate','운명의 휘장','Fate',['효과 없음','',''],],
+ ['bedrock','반석의 휘장','Bedrock',['싱글 1 +50, 싱글 5 +25','4개 이상 득점 조합 +20%','콤보 시 +450']],
+ ['resound','울림의 휘장','Resound',['페어 점수 인정, 쿼드 이상·쓰리 페어 불인정','페어 2개+ 동시에 +10%','전부 페어면 +50']],
+ ['ensemble','군무의 휘장','Ensemble',['페어·4개 이상 불인정, 3칸부터 스트레이트','스트레이트 +20%','5개+ 남기면 득점 조합 점수 20% 피해 (턴당 1회)']],
+ ['elixir','영약의 휘장','Elixir',['영약 숫자 남길 때마다 75 피해 (턴당 3회), 싱글로 남기기 가능(0점)','피해 100','턴당 4회']],
+ ['flare','불꽃의 휘장','Flare',['내가 던질 때마다 고열 에너지 +1 (상대가 2회 던질 때 +1), 8이면 화염 상태: 던질 때마다 +눈 합×15','화염 상태에서 ×20','고열 에너지 상한 7, 화염 상태에서 점수 +20%']],
+ ['everlight','불야의 휘장','Everlight',['표식1 다음 턴 +150, 표식2 300 피해, 표식3 첫 굴림의 2를 싱글 100, 표식4 매 굴림','150→180, 300→360, 2 싱글 120','표식 1개당 결산할 때 +50 피해']],
+].map(([id,ko,en,lv])=>({id,ko,en,lv}));
+const EMM=Object.fromEntries(EM.map(e=>[e.id,e]));
+
+// 상대: [id, 한글, 영문, 쉬움HP, 어려움HP, 단계HP(랭크전), 설명, 지원여부('' = 반영, 그 외 = 미반영 사유)]
+const OPPL=[
+ ['none','선택 안 함','—',0,0,null,'환경 효과 없음',''],
+ ['alligator','[랭크1] 앨리게이터','Alligator',2000,0,[2000],'각 턴 첫 굴림에서 1·5가 아닌 눈이 5로 바뀜 (양쪽)','첫 굴림 효과라 입력한 눈 그대로 계산'],
+ ['bridget','[랭크2] 「역전의 명수」 브리지트','"Comeback" Bridget',0,0,[1100,1100],'1단계: 턴 첫 페어·쓰리 페어·쿼드 이상 +100 / 2단계: 콤보 후 그 턴 점수 +15%',''],
+ ['ambrose','[랭크3] 앰브로즈','Ambrose',0,0,[1700,1700],'1단계: 1·5가 든 득점 조합 -20% / 2단계: 결산할 때 이번 턴에 남긴 서로 다른 숫자 1개당 +75','⚠️1단계 "1과 5" vs "1 또는 5" 원문 불명확 → 1 또는 5로 계산'],
+ ['brandon','[랭크4] 「운명의 추격자」 브랜든','"Fate Hunter" Brandon',0,0,[1900,1900],'1단계: 쿼드 이상·쓰리 페어·페어를 남기면 내가 100 피해 / 2단계: 짝수가 든 득점 조합 +10%',''],
+ ['joyce','[랭크5] 「막 던지기」 조이스','"Wild Toss" Joyce',0,0,[2100,2100],'1단계: 홀수 턴 모든 점수 -15% / 2단계: 한쪽이 피해를 받으면 다른 쪽도 100 피해',''],
+ ['soiree','[랭크6] 파티 서버','Soiree Attendant',0,0,[2400,2400],'1단계: 콤보 시 HP 300 회복 / 2단계: 턴 끝에 양쪽 HP 5% 회복',''],
+ ['manfred','[랭크7] 만프레드','Manfred',0,0,[1800,1800,1800],'1단계: 첫 2턴 모든 점수 -30% / 2단계: 콤보 시 HP 500 회복 / 3단계: 매 턴 4번째 굴림 +300',''],
+ ['mimi','냐냐','Mimi',1600,3400,null,'환경 효과 없음',''],
+ ['sevigny','「기술자」 세비니','"Crafty" Sevigny',1600,3400,null,'양쪽 모두 하얀 주사위 1개 추가 (7개로 진행)',''],
+ ['wyatt','「말라깽이」 와이엇','"Cornstalk" Wyatt',2200,4000,null,'무효가 되면 500 추가 피해를 받음',''],
+ ['mayi','마의','Mayi',2200,4000,null,'짝수 개를 남기면 내가 444 피해',''],
+ ['dylan','딜런','Dylan',2200,4000,null,'한 턴 점수 500 미만으로 결산하면 그 점수가 0',''],
+ ['mamawedge','위지 엄마','Mama Wedge',2800,4600,null,'굴려서 나온 5가 전부 6이 됨',''],
+ ['ventris','벤트리스','Ventris',2800,4600,null,'4턴이 지나면 패배','턴 제한은 반영 안 됨 (크게 노리세요)'],
+ ['jessica','냉담한 제시카','Aloof Jessica',2800,4600,null,'한 번에 정확히 1개만 남기면 내가 300 피해',''],
+ ['drez','「10분 내 수리」 드레즈','"Ten-Minute Fix" Drez',3400,5200,null,'첫 3턴 안에 쓰러뜨리면 HP 50%로 부활','부활은 반영 안 됨'],
+ ['vincent','빈센트 존스','Vincent Jones',2800,4600,null,'한 번에 2개 이상 남겨야 함 (1개만 가능하면 무효)',''],
+ ['rocky','「큰바위」 블런트','"Rocky" Blunt',3400,5200,null,'한 번에 최대 HP 25%를 넘는 피해는 25%로 깎임',''],
+ ['jaeger','「톱니바퀴」 제이거','"Cogwheel" Jaeger',4600,0,null,'내 HP가 20% 미만이면 패배','반영 안 됨 (HP 관리 주의)'],
+ ['gribbin','그리븐','Gribbin',4600,0,null,'모든 HP 회복이 같은 양의 피해로 바뀜',''],
+ ['papawedge','위지 아빠','Papa Wedge',5200,0,null,'내가 회복하면 상대도 같은 양 회복',''],
+ ['honest','순박한 골드러너','Honest Goldrunner',5200,0,null,'5턴부터 모든 점수 +30%',''],
+ ['shiv','「단도」','"Shiv"',5200,0,null,'300 미만으로 결산하면 +300',''],
+ ['mechanic','친절한 정비사','Helpful Mechanic',3400,5200,null,'턴 첫 페어·쓰리 페어·쿼드 이상 +200',''],
+ ['wanderer','황야의 여행자','Wilderness Wanderer',3400,5200,null,'한 번에 최대 4개까지만 남길 수 있음',''],
+ ['francoise','프랑수아 노인','Françoise',3400,5200,null,'턴 끝에 최대 HP 10% 잃음 (선택에 영향 없음)',''],
+ ['backblade','「거스른 칼날」','"Backblade"',3400,5200,null,'턴 시작 전 무작위 비전설 주사위 1개 지정, 그 주사위가 든 득점 조합 -70% → 아래에서 지정',''],
+ ['blackbird','「블랙버드」','"Blackbird"',4000,5800,null,'시작 시 비전설 주사위를 양쪽에 무작위 분배 → 실제 받은 주사위로 장비를 바꿔 입력',''],
+ ['sawtooth','「톱니」','"Sawtooth"',4000,5800,null,'한쪽이 피해를 받으면 다른 쪽도 200 피해',''],
+ ['hunter','골드러너 사냥꾼','Goldrunner Hunter',4000,5800,null,'턴 첫 스트레이트 +200',''],
+ ['r8dio','즐거운 R8-DIO','Happy R8-DIO',4000,5800,null,'다시 굴릴 때마다 30% 확률로 쌓인 점수 절반',''],
+ ['grayfoot','「그레이 풋」','"Grayfoot"',4000,5800,null,'남길 때마다 내가 200 피해',''],
+ ['earnest','진지한 골드러너','Earnest Goldrunner',4000,5800,null,'굴려서 나온 1마다 내가 150 피해',''],
+ ['mel','멜','Mel',4600,0,null,'싱글 기본 점수 +100%, 나머지 득점 조합 -50%',''],
+ ['freya','「치명적인 정밀함」 프레아','"Deadeye" Freya',4600,0,null,'남길 때마다 내가 남긴 눈 합×15만큼 HP 회복 (양쪽)',''],
+ ['lively','활발한 골드러너','Lively Goldrunner',4600,0,null,'한 턴 3번 남기고 결산하면 점수 30%만큼 HP 회복',''],
+ ['sierra','「산맥」','"Sierra"',4600,0,null,'시작 시 주사위 1개씩 교환 → 실제 받은 주사위로 장비를 바꿔 입력',''],
+ ['silent','과묵한 남자','Silent Man',4600,0,null,'짝수 턴: 무효 시 1번 다시 굴림 / 홀수 턴: 무효 시 500 피해 (턴당 1회)',''],
+ ['shrewd','영리한 여성','Shrewd Lady',5200,0,null,'1개 남았을 때 2·6이 나오면 0점 싱글로 남겨 무효 회피',''],
+ ['giovanna','지오바나 · 피살리아','Giovanna Fisalia',5200,0,null,'이번 턴 콤보 전에는 상대를 쓰러뜨릴 수 없음 (HP 1 남음)',''],
+ ['bellac','벨라크','Bellac',5200,0,null,'1개 남은 상태로 굴려 콤보하면 그 턴 하얀 주사위 +1 (최대 8개)',''],
+ ['mielle','미엘','Mielle',5200,0,null,'콤보 없이 결산하면 점수 -40%, 콤보 시 현재 점수 20% 추가',''],
+ ['tasia','타시아','Tasia',5200,0,null,'내 휘장과 소장품 효과 무시 (자동으로 꺼서 계산)',''],
+];
+const OPPD={"none": [null, ["환경 효과 없음"]], "alligator": ["양쪽", ["매 턴 첫 굴림에서 1·5가 아닌 주사위 1개가 5로 바뀝니다."]], "bridget": ["양쪽", ["1단계: 매 턴 처음으로 페어·쓰리 페어·트리플 이상을 남기면 +100점", "2단계: 콤보가 나온 뒤 그 턴에 얻는 모든 점수 +15%", "단계 효과는 쌓여서 함께 적용됩니다."]], "ambrose": ["양쪽", ["1단계: 1이나 5가 들어간 득점 조합의 기본 점수 -20%", "2단계: 결산할 때 그 턴에 남긴 서로 다른 숫자 1종마다 +75점", "단계 효과는 쌓여서 함께 적용됩니다."]], "brandon": ["양쪽", ["1단계: 페어·쓰리 페어·트리플 이상을 남기면 남긴 쪽이 100 피해를 받습니다.", "2단계: 짝수가 들어간 득점 조합의 기본 점수 +10%", "단계 효과는 쌓여서 함께 적용됩니다."]], "joyce": ["양쪽", ["1단계: 홀수 턴에 얻는 모든 점수 -15%", "2단계: 한쪽이 피해를 받을 때마다 다른 쪽도 100 피해를 받습니다.", "단계 효과는 쌓여서 함께 적용됩니다."]], "soiree": ["양쪽", ["1단계: 콤보가 나오면 HP 300 회복", "2단계: 매 턴이 끝날 때 양쪽 모두 HP 5% 회복", "단계 효과는 쌓여서 함께 적용됩니다."]], "manfred": ["양쪽", ["1단계: 대결 첫 2턴 동안 얻는 모든 점수 -30%", "2단계: 콤보가 나오면 HP 500 회복", "3단계: 매 턴 4번째 굴림에서 +300점", "단계 효과는 쌓여서 함께 적용됩니다."]], "mimi": [null, ["환경 효과 없음"]], "sevigny": ["양쪽", ["대결 시작 때 양쪽 모두 하얀 주사위 1개를 더 받습니다(7개로 진행)."]], "wyatt": ["양쪽", ["무효가 나면 무효를 낸 쪽이 500 피해를 받습니다."]], "mayi": ["양쪽", ["한 번에 짝수 개를 남기면 남긴 쪽이 444 피해를 받습니다."]], "dylan": ["나만", ["한 턴 점수가 500 미만인 채로 결산하면 그 턴 점수가 0이 됩니다."]], "mamawedge": ["양쪽", ["굴려서 나온 5는 모두 6으로 바뀝니다."]], "ventris": ["나만", ["대결이 4턴을 넘기면 내가 집니다."]], "jessica": ["양쪽", ["한 번에 정확히 1개만 남기면 남긴 쪽이 300 피해를 받습니다."]], "drez": ["상대만", ["대결 3턴 안에 쓰러뜨리면 상대가 HP 50%로 한 번 부활합니다."]], "vincent": ["양쪽", ["한 번에 2개 이상 남겨야 합니다. 굴린 뒤 남길 수 있는 주사위가 1개뿐이면 무효입니다."]], "rocky": ["상대만", ["상대가 한 번에 받는 피해는 최대 HP의 25%까지만 들어갑니다."]], "jaeger": ["나만", ["내 HP가 20% 미만이 되면 내가 집니다."]], "gribbin": ["양쪽", ["HP를 회복하는 대신, 같은 양만큼 상대에게 피해를 줍니다."]], "papawedge": ["나만", ["내가 HP를 회복하면 상대도 같은 양을 회복합니다."]], "honest": ["양쪽", ["5턴부터 얻는 모든 점수 +30%"]], "shiv": ["양쪽", ["결산 점수가 300 미만이면 +300점"]], "mechanic": ["양쪽", ["매 턴 처음으로 페어·쓰리 페어·트리플 이상을 남기면 +200점"]], "wanderer": ["양쪽", ["한 번에 최대 4개까지만 남길 수 있습니다."]], "francoise": ["양쪽", ["매 턴이 끝날 때 최대 HP의 10%를 잃습니다(선택에는 영향 없음)."]], "backblade": ["나만", ["내 턴 시작 전에 전설이 아닌 주사위 1개가 지정됩니다. 그 주사위가 들어간 득점 조합은 기본 점수 -70% (아래에서 지정)"]], "blackbird": ["양쪽", ["대결 시작 때 전설이 아닌 주사위가 양쪽에 무작위로 나뉩니다."]], "sawtooth": ["양쪽", ["한쪽이 피해를 받을 때마다 다른 쪽도 200 피해를 받습니다."]], "hunter": ["양쪽", ["매 턴 처음으로 스트레이트를 남기면 +200점"]], "r8dio": ["양쪽", ["다시 던질 때마다 30% 확률로 그 턴 점수가 절반이 됩니다."]], "grayfoot": ["양쪽", ["남길 때마다 남긴 쪽이 200 피해를 받습니다."]], "earnest": ["양쪽", ["굴려서 1이 나올 때마다 1개당 150 피해를 받습니다."]], "mel": ["양쪽", ["싱글의 기본 점수 +100%, 나머지 득점 조합의 기본 점수 -50%"]], "freya": ["양쪽", ["남길 때마다 남긴 눈의 합 × 15만큼 HP를 회복합니다."]], "lively": ["양쪽", ["한 턴에 3번 남기고 결산하면 결산 점수의 30%만큼 HP를 회복합니다."]], "sierra": ["양쪽", ["대결 시작 때 전설이 아닌 주사위 1개를 서로 맞바꿉니다."]], "silent": ["나만", ["짝수 턴: 무효가 나면 한 번 다시 던질 수 있습니다.", "홀수 턴: 무효가 나면 500 피해를 받습니다.", "각 효과는 턴당 1번"]], "shrewd": ["양쪽", ["주사위가 1개 남았을 때 2나 6이 나오면 0점 싱글로 남겨 무효를 피할 수 있습니다."]], "giovanna": ["나만", ["그 턴에 콤보를 내지 않으면 상대를 쓰러뜨릴 수 없습니다(HP 1이 남음)."]], "bellac": ["나만", ["주사위가 1개 남았을 때 굴려서 콤보가 나오면 그 턴 동안 하얀 주사위 1개를 더 받습니다(최대 8개)."]], "mielle": ["나만", ["콤보 없이 결산하면 그 턴 점수 -40%", "콤보가 나오면 그때 점수의 20%를 더 받습니다."]], "tasia": ["상대만", ["상대는 내 휘장과 소장품 효과를 무시합니다(자동으로 꺼서 계산)."]]};
+const OPP=Object.fromEntries(OPPL.map(([id,ko,en,e,h,ph,d,ns])=>[id,{id,ko,en,e,h,ph,d,ns}]));
+let OPP_ID=localStorage.getItem('wuwaDiceOpp')||'none'; if(!OPP[OPP_ID])OPP_ID='none';
+function oppMaxHp(){const o=OPP[OPP_ID];if(!o)return 0;if(o.ph){const i=Math.min(o.ph.length,+document.getElementById('phase').value||1)-1;return o.ph[i];}return (+document.getElementById('diff').value&&o.h)?o.h:o.e;}
+
+
+const OFF={dice:{"pale": "평범한 흰색 주사위. 1~6의 출현 확률이 모두 동일하다", "laurel": "주사위를 던져 「2/3/4/6」이 나왔을 때 해당 주사위를 선택하면, 추가로 100pt의 「점수」를 획득할 수 있다.\n「영약 숫자」가 존재할 경우, 주사위를 던지면 반드시 「영약 숫자」가 나온다. 매 턴 「콤보」 발생 후 해당 효과가 사라진다", "emerald1": "주사위를 던져 「1/5」가 나왔을 때 해당 주사위를 선택하면, 추가로 50pt의 「점수」를 획득하고, 해당 주사위 숫자는 「영약 숫자」로 간주되어 「영약의 휘장」 효과를 발생시킨다. 해당 주사위 효과를 통해 발생한 「영약의 휘장」 효과는 휘장의 최대치에 포함되지 않는다", "cosmic": "해당 주사위 선택 시, 해당 주사위가 속한 득점 조합에 「1/5」가 없을 경우, 추가로 100pt의 「점수」를 획득한다", "lapis1": "해당 주사위 선택 시, 추가로 「던진 숫자*10」pt만큼의 「점수」를 획득할 수 있다. 해당 주사위를 「영약 숫자」로 선택할 경우, 추가로 「던진 숫자*20」pt만큼의 「점수」를 획득하는 것으로 변경된다", "emerald2": "숫자가 「5」인 해당 주사위를 선택하면 추가로 50pt의 「점수」를 획득하고, 해당 주사위 숫자는 「영약 숫자」로 간주되어 「영약의 휘장 효과」를 발생시킨다. 해당 주사위 효과를 통해 발생한 「영약의 휘장 효과」는 휘장의 최대치에 포함되지 않는다", "indigo": "해당 주사위 선택 시, 이번에 선택한 주사위 총개수가 홀수일 경우, 이번에 선택한 모든 득점 조합의 「기본 점수」가 10% 증가된다", "lapis2": "해당 주사위 선택 시, 추가로 「던진 숫자*6」pt를 획득할 수 있으며, 숫자가 「영약 숫자」와 일치하는 해당 주사위를 선택할 경우, 추가로 「던진 숫자*12」pt만큼의 「점수」를 획득하는 것으로 변경된다", "goldvein": "해당 주사위가 던져진 후, 현재 주사위의 숫자를 랜덤으로 복사한다. 한 턴 안에 「콤보」 발생 후 해당 효과가 사라진다", "obsidian": "「흑요석 주사위」 2개 장착 시, 50%의 확률로 동일한 결과가 나온다", "gunmetal1": "해당 주사위 선택 시, 주사위가 속한 득점 조합이 「페어」, 「쓰리 페어」 혹은 「쿼드, 퀸트, 식스」일 경우 추가로 75pt의 「점수」를 획득한다", "ebony": "해당 주사위 선택 시, 이번에 선택한 주사위 개수가 짝수일 경우, 이번에 선택한 모든 득점 조합의 「기본 점수」가 각각 10% 증가된다", "gunmetal2": "해당 주사위 선택 시, 주사위가 속한 득점 조합이 「페어」, 「쓰리 페어」 혹은 「쿼드, 퀸트, 식스」일 경우 추가로 50pt의 「점수」를 획득한다", "startrace": "주사위를 던져 「1」이 나오면, 해당 주사위를 「임의의 숫자」로 선택할 수 있으며, 최고 득점 조합에 따라 「점수」를 계산한다. 단일 턴 내 최대 1회만 발생할 수 있다", "amethyst1": "「자수정 주사위 · Ⅰ」 2개 장착 시, 50%의 확률로 인접한 결과가 나온다", "rosesalt1": "해당 주사위 선택 시, 주사위가 속한 득점 조합이 「스트레이트」 또는 「싱글」일 경우, 추가로 75pt의 「점수」를 획득한다", "amethyst2": "「자수정 주사위 · Ⅱ」 2개 장착 시, 반드시 서로 다른 숫자가 나온다", "rosesalt2": "해당 주사위 선택 시, 주사위가 속한 득점 조합이 「스트레이트」 또는 「싱글」일 경우, 추가로 50pt의 「점수」를 획득한다", "magma": "해당 주사위 선택 시, 75pt의 「점수」를 획득한다. 「화염 상태」가 아닐 경우, 해당 주사위를 선택하면 「고열 에너지」를 추가로 1pt 획득하고, 「화염 상태」에서 해당 주사위를 선택할 경우, 추가로 125pt의 「점수」를 획득한다", "opaline1": "해당 주사위 선택 시, 「화염 상태」일 경우, 「주사위 숫자*100」pt만큼 HP를 회복한다", "sardonyx1": "해당 주사위 선택 시, 「화염 상태」일 경우, 즉시 상대에게 「주사위 숫자*25」pt만큼의 피해를 입힌다", "limestone1": "해당 주사위 선택 시, 「고열 에너지」를 추가로 2pt 획득한다", "opaline2": "해당 주사위 선택 시, 「화염 상태」일 경우, 「주사위 숫자*75」pt만큼 HP를 회복한다", "sardonyx2": "해당 주사위 선택 시, 「화염 상태」일 경우, 즉시 상대에게 「주사위 숫자*20」pt만큼의 피해를 입힌다", "limestone2": "해당 주사위 선택 시, 「고열 에너지」를 추가로 1pt 획득한다", "gold": "해당 주사위를 던져 「2」이 나왔을 때, 「싱글」로 선택해 50pt의 「점수」를 획득할 수 있다.\n해당 주사위 선택 시 「수익 표식」을 보유할 경우, 추가로 「표식 수량*50」pt만큼의 「점수」를 획득한다", "diamond1": "「수익 표식」을 최소 2개 보유하고 해당 주사위만 던질 경우, 반드시 「1 또는 5」가 나온다", "diamond2": "「수익 표식」을 최소 2개 보유하고 해당 주사위만 던질 경우, 반드시 홀수가 나온다", "topaz1": "「수익 표식」을 최소 1개 보유하고, 해당 주사위를 던져 「2pt」가 나올 경우, 「싱글」로 선택해 50pt의 「점수」를 획득할 수 있다", "topaz2": "「수익 표식」을 최소 1개 보유하고, 해당 주사위를 던져「2pt」가 나올 경우, 「싱글」로 선택할 수 있지만 「점수」는 획득할 수 없다", "pebble1": "「수익 표식」을 최소 2개 보유하고 있을 경우, 해당 주사위를 선택하면 추가로 100pt의 「점수」를 획득한다", "pebble2": "「수익 표식」을 최소 3개 보유하고 있을 경우, 해당 주사위를 선택하면 추가로 100pt의 「점수」를 획득한다", "turquoise": "해당 주사위를 던지면 홀수가 나올 확률은 대폭 증가되고, 짝수가 나올 확률은 감소된다", "mint": "해당 주사위를 던지면 짝수가 나올 확률은 대폭 증가되고, 홀수가 나올 확률은 감소된다", "amber": "해당 주사위를 다시 던지면 반드시 지난번과 동일한 결과가 나온다. 턴마다 최대 1회만 발동할 수 있다", "vermilion": "해당 주사위를 다시 던지면 반드시 지난번과 다른 결과가 나온다", "smoky": "「연보라 주사위」 2개를 장착 시, 던져 나온 숫자의 합은 반드시 7이 된다", "forest": "해당 주사위를 던지면 숫자 「1/5」가 나올 확률이 대폭 증가된다", "lead": "해당 주사위 선택 시, 선택한 후의 득점 조합이 「페어」, 「쓰리 페어」 혹은 「쿼드, 퀸트, 식스」 중 하나에만 해당할 경우, 아군의 HP를 100pt 회복한다", "plum": "해당 주사위 선택 시, 동시에 선택한 주사위 숫자가 서로 겹치지 않으면 아군의 「HP」를 100pt 회복한다"},cu:{"mech": "숫자가 1인 「싱글」의 「기본 점수」가 25pt 증가된다", "sword": "숫자가 5인 「싱글」의 「기본 점수」가 25pt 증가된다", "bike": "「스트레이트」에 해당하는 「기본 점수」가 10%pt 증가된다", "clock": "「페어」, 「쓰리 페어」 혹은 「쿼드, 퀸트, 식스」에 해당하는 「기본 점수」가 10%pt 증가된다", "brass": "한 번에 4개 이상의 주사위를 선택 시, 추가로 100pt의 「점수」를 획득한다. 매 턴 최대 1회 발생할 수 있다", "scarlet": "한 번에 2개 이하의 주사위를 선택 시, 추가로 100pt의 「점수」를 획득한다. 매 턴 최대 1회 발생할 수 있다", "essence": "이번 턴에 선택한 주사위 숫자에 홀수와 짝수가 동시에 포함되어 있을 경우, 「결산」 시 추가로 100pt의 「점수」를 획득한다", "prism": "이번 턴에 선택한 주사위 숫자가 모두 홀수일 경우, 「결산」 시 추가로 120pt의 「점수」를 획득한다", "matrix": "이번 턴에 선택한 주사위 숫자가 모두 짝수일 경우, 「결산」 시 추가로 200pt의 「점수」를 획득한다", "fuel": "매 턴 처음으로 「쿼드, 퀸트, 식스」를 선택할 시, 120pt의 「점수」를 획득한다", "rhythm": "매 턴 세 번째로 선택을 완료할 시, 100pt의 「피해」를 입힌다", "hand": "1회 선택 시 「싱글」만 2개 선택했을 경우, 해당하는 「기본 점수」가 30% 증가된다", "lucent": "1회 선택 시 주사위를 3개 선택하면 추가로 100pt의 「점수」를 획득한다", "amberc": "「결산」 시, 선택하지 않은 주사위가 정확히 3개 남아있을 경우, 추가로 150pt 「점수」를 획득한다", "charge": "주사위를 1개 선택할 때마다 추가로 10pt의 「점수」를 획득한다", "cookware": "아군의 「HP」 백분율이 상대의 현재 단계 「HP」 백분율보다 낮을 경우, 획득하는 모든 「점수」가 10% 증가된다", "knife": "상대의 현재 단계 「HP」가 30% 미만일 경우, 턴 내 처음으로 선택을 완료할 시 추가로 150pt의 「점수」를 획득한다", "floatie": "「무효」 시, 여전히 15%의 「점수」가 유지된다", "recorder": "「무효」 발생 시, 다음 턴 첫 주사위 선택으로 획득하는 「기본 점수」가 30% 증가된다", "sail": "주사위가 1개 남았을 때 주사위를 던지면 추가로 450pt의 「점수」를 획득할 수 있으며, 매 도전마다 최대 1회만 적용된다", "candy": "주사위를 던질 때마다 추가로 30pt의 「점수」를 획득한다", "phone": "「콤보」 시, 추가로 100pt의 「점수」를 획득한다", "stereo": "「콤보」 시, 현재 「점수」의 10%만큼을 추가로 획득한다. 매 턴 1회 제한", "camera": "「콤보」 시, 이번 턴 이후 모든 득점 조합의 「기본 점수」가 10% 증가된다", "scout": "「결산」 시, 현재 「점수」가 900점 미만일 경우 추가로 150pt의 「점수」를 획득한다", "oven": "「결산」 시, 현재 「점수」가 1200점을 초과할 경우, 현재 「점수」의 10%만큼을 추가로 획득한다", "bubble": "매 도전의 첫 2턴 동안, 획득하는 「점수」가 10% 증가된다", "astrite": "아군의 「HP」가 추가로 400pt 증가된다", "world": "획득하는 모든 「점수」가 5% 증가된다", "horn": "매 턴 시작 시, 50pt의 「점수」를 획득한다", "stasis": "「화염 상태」에서 「다시 던지기」를 할 때마다 추가로 75pt의 「점수」를 획득한다", "shimmer": "매 턴 「영약의 휘장 효과」가 2회 발생 시, 추가로 150pt의 「점수」를 획득한다", "pearl": "주사위 수량이 4개 이상인 「스트레이트」를 선택하면, 추가로 150pt의 「득점」을 획득한다. 매 턴 최대 1회 적용된다", "rift": "최소 2개 이상의 「페어」를 선택하면 추가로 150pt의 「점수」를 획득한다. 매 턴 최대 1회 적용된다", "lamp": "「수익 표식」 활성화 시, 상대에게 150pt의 「피해」를 입힌다"},em:{"fate": ["특성 없음", "특성 없음", "특성 없음"], "bedrock": ["「싱글」 1의 「기본 점수」가 50pt 증가된다.\n「싱글」 5의 「기본 점수」가 25pt 증가된다", "「싱글」 1의 「기본 점수」가 50pt 증가된다.\n「싱글」 5의 「기본 점수」가 25pt 증가된다.\n4개 이상의 주사위로 구성된 득점 조합의 경우, 「기본 점수」가 20% 증가된다", "「싱글」 1의 「기본 점수」가 50pt 증가된다.\n「싱글」 5의 「기본 점수」가 25pt 증가된다.\n4개 이상의 주사위로 구성된 득점 조합의 경우, 「기본 점수」가 20% 증가된다.\n「콤보」가 발생할 때마다 추가로 450pt의 「점수」를 획득한다"], "elixir": ["매 턴 시작 후 「2/3/4/6」 중 하나를 랜덤으로 선택하여 「영약 숫자」로 지정한다. 턴마다 휘장을 통해 「영약의 휘장 효과」를 최대 3회 발생할 수 있다.\n「영약의 휘장 효과」 발생 시:\n1. 「영약 숫자」는 「싱글」로 선택할 수 있지만, 「싱글」로 선택 시 점수를 획득할 수 없다.\n2. 「영약 숫자」가 나온 주사위 선택 시, 1개를 선택할 때마다 상대에게 75pt의 「피해」를 입힌다", "매 턴 시작 후 「2/3/4/6」 중 하나를 랜덤으로 선택하여 「영약 숫자」로 지정한다. 턴마다 휘장을 통해 「영약의 휘장 효과」를 최대 3회 발생할 수 있다.\n「영약의 휘장 효과」 발생 시:\n1. 「영약 숫자」는 「싱글」로 선택할 수 있지만, 「싱글」로 선택 시 점수를 획득할 수 없다.\n2. 「영약 숫자」가 나온 주사위 선택 시, 1개를 선택할 때마다 상대에게 100pt의 「피해」를 입힌다", "매 턴 시작 후 「2/3/4/6」 중 하나를 랜덤으로 선택하여 「영약 숫자」로 지정한다. 턴마다 휘장을 통해 「영약의 휘장 효과」를 최대 4회 발생할 수 있다.\n「영약의 휘장 효과」 발생 시:\n1. 「영약 숫자」는 「싱글」로 선택할 수 있지만, 「싱글」로 선택 시 점수를 획득할 수 없다.\n2. 「영약 숫자」가 나온 주사위 선택 시, 1개를 선택할 때마다 상대에게 100pt의 「피해」를 입힌다"], "resound": ["「페어」를 득점 조합으로 선택할 수 있지만, 「쿼드, 퀸트, 식스」와 「쓰리 페어」의 득점 조합은 무효화된다", "「페어」를 득점 조합으로 선택할 수 있지만, 「쿼드, 퀸트, 식스」와 「쓰리 페어」의 득점 조합은 무효화된다.\n한 번에 2개 이상의 「페어」를 선택하면, 해당하는 「기본 점수」가 10% 증가된다", "「페어」를 득점 조합으로 선택할 수 있지만, 「쿼드, 퀸트, 식스」와 「쓰리 페어」의 득점 조합은 무효화된다.\n한 번에 2개 이상의 「페어」를 선택하면, 해당하는 「기본 점수」가 10% 증가된다\n1회 선택 시 모든 득점 조합이 「페어」일 경우, 추가로 50pt의 「점수」를 획득한다"], "ensemble": ["「쓰리 페어」와 「쿼드, 퀸트, 식스」의 득점 조합이 무효화된다.\n「스트레이트」의 득점 조합 최소 요구는 3개이다", "「쓰리 페어」와 「쿼드, 퀸트, 식스」의 득점 조합이 무효화된다.\n「스트레이트」의 득점 조합 최소 요구는 3개이다.\n「스트레이트」 득점 조합의 「기본 점수」가 20% 증가된다", "「쓰리 페어」와 「쿼드, 퀸트, 식스」의 득점 조합이 무효화된다.\n「스트레이트」의 득점 조합 최소 요구는 3개이다.\n「스트레이트」 득점 조합의 「기본 점수」가 20% 증가된다.\n동시에 선택한 주사위 수량이 5개 이상일 시, 상대에게 이번에 선택한 득점 조합의 「점수*20%」에 해당하는 「피해」를 입힌다. 해당 효과는 턴마다 최대 1회 적용된다"], "flare": ["아군이 1회 던질 때마다 1pt의 「고열 에너지」를 획득하고, 상대가 2회 던질 때마다 1pt의 「고열 에너지」를 획득한다. 「무효」일 경우, 「고열 에너지」의 절반을 잃는다.\n「고열 에너지」의 누적 최대치는 8pt이며, 최대치에 도달하면 「화염 상태」에 진입한다. 「결산」 또는 「무효」가 발생하면 「화염 상태」가 종료되고, 「고열 에너지」가 초기화된다.\n「화염 상태」에서 주사위를 던질 때마다 추가로 「던진 숫자의 총합*15」pt의 「점수」를 획득한다", "아군이 1회 던질 때마다 1pt의 「고열 에너지」를 획득하고, 상대가 2회 던질 때마다 1pt의 「고열 에너지」를 획득한다. 「무효」일 경우, 「고열 에너지」의 절반을 잃는다.\n「고열 에너지」의 누적 최대치는 8pt이며, 최대치에 도달하면 「화염 상태」에 진입한다. 「결산」 또는 「무효」가 발생하면 「화염 상태」가 종료되고, 「고열 에너지」가 초기화된다.\n「화염 상태」에서 주사위를 던질 때마다 추가로 「던진 숫자의 총합*20」pt의 「점수」를 획득한다", "아군이 1회 던질 때마다 1pt의 「고열 에너지」를 획득하고, 상대가 2회 던질 때마다 1pt의 「고열 에너지」를 획득한다. 「무효」일 경우, 「고열 에너지」의 절반을 잃는다.\n「고열 에너지」의 누적 최대치는 7pt이며, 최대치에 도달하면 「화염 상태」에 진입한다. 「결산」 또는 「무효」가 발생하면 「화염 상태」가 종료되고, 「고열 에너지」가 초기화된다.\n「화염 상태」에서 주사위를 던질 때마다 추가로 「던진 숫자의 총합*20」pt의 「점수」를 획득한다.\n「화염 상태」에서 획득하는 「점수」가 20% 증가된다"], "everlight": ["도전 시작 시, 순서대로 완료해야 하는 「휘장 임무」 4개를 획득하며, 임무를 1개 완료할 때마다 「수익 표식」 1개를 활성화하고, 해당하는 표식 효과를 획득한다.\n표식 1 활성화 시: 다음 턴에 추가로 150pt의 「점수」를 획득한다.\n표식 2 활성화 시: 상대에게 300pt의 「피해」를 입힌다.\n표식 3 활성화 시: 아군의 「HP」를 즉시 650pt 회복한다. 매 턴 첫 던지기 시, 「2」가 나오면 「싱글」로 선택할 수 있으며, 100pt의 「점수」를 획득한다. 다른 득점 조합으로 선택할 경우, 득점 조합에 포함된 「2」 1개 당 100pt의 「점수」를 획득한다\n표식 4 활성화 시: 표식 3의 효과가 「매 턴 첫 던지기 시 적용」에서 「던질 때마다 적용」으로 변경된다", "도전 시작 시, 순서대로 완료해야 하는 「휘장 임무」 4개를 획득하며, 임무를 1개 완료할 때마다 「수익 표식」 1개를 활성화하고, 해당하는 표식 효과를 획득한다.\n표식 1 활성화 시: 다음 턴에 추가로 180pt의 「점수」를 획득한다.\n표식 2 활성화 시: 상대에게 360pt의 「피해」를 입힌다.\n표식 3 활성화 시: 아군의 「HP」를 즉시 780pt 회복한다. 매 턴 첫 던지기 시, 「2」가 나오면 「싱글」로 선택할 수 있으며, 120pt의 「점수」를 획득한다. 다른 득점 조합으로 선택할 경우, 득점 조합에 포함된 「2」 1개 당 120pt의 「점수」를 획득한다\n표식 4 활성화 시: 표식 3의 효과가 「매 턴 첫 던지기 시 적용」에서 「던질 때마다 적용」으로 변경된다", "도전 시작 시, 순서대로 완료해야 하는 「휘장 임무」 4개를 획득하며, 임무를 1개 완료할 때마다 「수익 표식」 1개를 활성화하고, 해당하는 표식 효과를 획득한다. 점수 결산 시, 「수익 표식」 1개를 활성화할 때마다 상대에게 입히는 「피해」가 50pt 증가된다.\n표식 1 활성화 시: 다음 턴에 추가로 180pt의 「점수」를 획득한다.\n표식 2 활성화 시: 상대에게 360pt의 「피해」를 입힌다.\n표식 3 활성화 시: 아군의 「HP」를 즉시 780pt 회복한다. 매 턴 첫 던지기 시, 「2」가 나오면 「싱글」로 선택할 수 있으며, 120pt의 「점수」를 획득한다. 다른 득점 조합으로 선택할 경우, 득점 조합에 포함된 「2」 1개 당 120pt의 「점수」를 획득한다\n표식 4 활성화 시: 표식 3의 효과가 「매 턴 첫 던지기 시 적용」에서 「던질 때마다 적용」으로 변경된다"]},opp:{"alligator": ["풍요 · Ⅸ", "매 턴 처음으로 주사위를 던질 시, 「1 또는 5」가 아닌 주사위 1개가 「5」로 변한다. 해당 효과는 양측 모두에게 적용된다"], "bridget": ["풍요 · X", "HP 단계 1: 매 턴 처음으로 「페어」, 「쓰리 페어」 혹은 「쿼드, 퀸트, 식스」 득점 조합 선택 시, 추가로 100pt의 「점수」를 획득한다.\nHP 단계 2: 「콤보」 후, 이번 턴에서 획득하는 모든 「점수」가 15% 증가된다.\n해당 효과는 양측 모두에게 적용된다. 여러 HP 단계의 효과는 동시에 적용된다"], "ambrose": ["균형 · X", "HP 단계 1: 숫자 1 및 숫자 5(을)를 포함한 모든 점수 조합의 「기본 점수」가 20% 감소된다.\nHP 단계 2: 턴 중 선택했던 서로 다른 숫자 한 가지마다 「결산」 시 「점수」가 추가로 75pt 증가된다.\n해당 효과는 양측 모두에게 적용된다. 여러 HP 단계의 효과는 동시에 적용된다"], "brandon": ["균형 · Ⅻ", "HP 1단계: 「쿼드, 퀸트, 식스」, 「쓰리 페어」, 「페어」 선택 시 자신이 100pt의 「피해」를 받는다.\nHP 2단계: 짝수가 포함된 점수 조합의 「기본 점수」가 10% 증가된다.\n해당 효과는 양측 모두에게 적용된다. 여러 HP 단계의 효과는 동시에 적용된다"], "joyce": ["율령 · Ⅺ", "HP 단계 1: 홀수 턴에 획득하는 모든 「점수」가 15% 감소된다.\nHP 단계 2: 「피해」를 받을 때마다 상대는 100pt의 피해를 받는다. 해당 피해로는 해당 효과가 다시 발생하지 않는다.\n해당 효과는 양측 모두에게 적용된다. 여러 HP 단계의 효과는 동시에 적용된다"], "soiree": ["균형 · XIV", "HP 단계 1: 「콤보」 시, 300pt의 「HP」를 회복한다.\nHP 단계 2: 매 턴 종료 후, 양측 모두 5%pt의 「HP」를 회복한다.\n해당 효과는 양측 모두에게 적용된다. 여러 HP 단계의 효과는 동시에 적용된다"], "manfred": ["풍요 · Ⅻ", "HP 단계 1: 처음 2턴 동안 모든 「점수」가 30% 감소된다.\nHP 단계 2: 「콤보」 시 「HP」를 500pt 회복한다.\nHP 단계 3: 매 턴 4번째 던지기 시 「점수」를 300 획득한다.\n해당 효과는 양측 모두에게 적용된다. 여러 HP 단계의 효과는 동시에 적용된다"], "mimi": ["", "환경 효과 없음"], "sevigny": ["풍요 · V", "도전 시작 시, 양측 모두 「하얀 주사위」 1개를 추가로 획득한다"], "wyatt": ["연소 · I", "「무효」가 나올 때마다 자신이 추가로 500pt의 「피해」를 받는다. 해당 효과는 양측 모두에게 적용된다"], "mayi": ["전복 · Ⅶ", "주사위를 선택할 때 짝수 개의 주사위를 선택하면 444pt의 「피해」를 받는다.\n해당 효과는 양측 모두에게 적용된다"], "dylan": ["연소 · V", "아군이 단일 턴 내에 획득한 「점수」가 500 미만일 경우, 「결산」 시 획득한 모든 점수가 리셋된다"], "mamawedge": ["균형 · Ⅵ", "주사위를 던질 때 나온 모든 「5」은(는) 「6」(으)로 변경된다.\n해당 효과는 양측 모두에게 적용된다"], "ventris": ["율령 ·X", "대결 시작 4턴 후, 아군은 패배한다"], "jessica": ["연소 · Ⅷ", "주사위를 선택할 때 정확히 1개의 주사위를 선택하면 300pt의 「피해」를 받는다.\n해당 효과는 양측 모두에게 적용된다"], "drez": ["율령 · Ⅳ", "상대가 대결 시작 후 3턴 이내에 격파될 경우 다시 부활하며, 현재 단계 50%의 「HP」를 회복한다"], "vincent": ["전복 · Ⅰ", "매번 선택하는 주사위 수량은 반드시 1개보다 많아야 하며, 던진 후 선택 가능한 주사위가 1개뿐일 경우 「무효」가 된다.\n해당 효과는 양측 모두에게 적용된다"], "rocky": ["율령 · Ⅶ", "상대가 1회에 받는 「피해」가 해당 단계 총 「HP」의 25%를 초과하면, 총 「HP」의 25%에 해당하는 피해만 받는다"], "jaeger": ["전복 · Ⅲ", "아군의 「HP」가 20% 미만일 때, 이번 대결은 패배로 처리된다"], "gribbin": ["균형 · V", "「HP」 회복이 상대가 동일한 양의 「피해」를 받는 것으로 변경된다. 해당 효과는 양측 모두에게 적용된다"], "papawedge": ["율령 · Ⅸ", "아군이 「HP」를 회복할 시, 상대도 동일한 양의 「HP」를 회복한다"], "honest": ["균형 · Ⅲ", "5번째 턴에 진입한 후, 획득하는 모든 「점수」가 30% 증가된다. 해당 효과는 양측 모두에게 적용된다"], "shiv": ["풍요 · Ⅲ", "「결산」 시 「점수」가 300pt 미만일 경우, 추가로 300pt의 「점수」를 획득한다. 해당 효과는 양측 모두에게 적용된다"], "mechanic": ["풍요 · I", "매 턴 처음으로 「페어」, 「쓰리 페어」 혹은 「쿼드, 퀸트, 식스」 선택 시, 추가로 200pt의 「점수」를 획득한다. 해당 효과는 양측 모두에게 적용된다"], "wanderer": ["율령 · Ⅲ", "매번 선택하는 주사위 수량은 4개를 초과할 수 없다.\n해당 효과는 양측 모두에게 적용된다"], "francoise": ["균형 · Ⅱ", "행동 단계 종료 후, 자신은 총 「HP」의 10%를 잃는다. 해당 효과는 양측 모두에게 적용된다"], "backblade": ["전복 · Ⅴ", "아군의 턴 시작 전, 랜덤으로 1개의 전설 등급이 아닌 주사위를 선택한다. 선택된 득점 조합에 해당 주사위가 포함되어 있을 경우, 해당하는 점수 조합의 「기본 점수」가 70% 감소된다"], "blackbird": ["균형 · Ⅳ", "대결 시작 후, 모든 전설 등급이 아닌 주사위가 양측에 랜덤으로 분배된다"], "sawtooth": ["풍요 · Ⅷ", "양측이 임의의 「피해」를 받을 시, 해당 상대도 동시에 200pt의 「피해」를 받는다. 해당 피해로는 해당 효과가 다시 발생하지 않는다"], "hunter": ["풍요 · Ⅱ", "매 턴 처음으로 「스트레이트」 선택 시, 추가로 200pt의 「점수」를 획득한다. 해당 효과는 양측 모두에게 적용된다"], "r8dio": ["연소 · Ⅲ", "「다시 던지기」를 할 때마다, 30%의 확률로 현재 누적된 「턴 점수」를 절반으로 감소 시킨다.\n해당 효과는 양측 모두에게 적용된다"], "grayfoot": ["연소 · Ⅵ", "주사위 선택을 완료할 때마다 자신이 200pt의 「피해」를 받는다. 해당 효과는 양측 모두에게 적용된다"], "earnest": ["전복 · Ⅵ", "주사위를 던질 때 「1」이 1개 나올 때마다 150pt의 「피해」를 받는다.\n해당 효과는 양측 모두에게 적용된다"], "mel": ["균형 · I", "「싱글」에 해당하는 「기본 점수」가 100% 증가되고, 다른 점수 조합에 해당하는 「기본 점수」가 50% 감소된다. 해당 효과는 양측 모두에게 적용된다"], "freya": ["율령 · V", "매번 선택을 완료한 후, 선택한 주사위의 총 점수에 따라 총 점수*15pt의 「HP」를 회복한다.\n해당 효과는 양측 모두에게 적용된다"], "lively": ["풍요 · Ⅵ", "한 턴 내에 선택을 3회 성공적으로 완료하면, 「결산」 시 「점수」의 30%에 해당하는 「HP」를 추가로 회복한다. 해당 효과는 양측 모두에게 적용된다"], "sierra": ["균형 · Ⅸ", "도전 시작 시, 아군과 상대의 전설 등급이 아닌 주사위 1개를 랜덤으로 교환한다"], "silent": ["균형 · Ⅷ", "아군이 짝수 턴에 「무효」가 나올 경우, 1회의 「다시 던지기」가 발생할 수 있다. 홀수 턴에 「무효」가 나올 경우, 아군은 500pt의 「피해」를 받는다. 각 효과는 매 턴 최대 1회 발생할 수 있다"], "shrewd": ["풍요 · Ⅳ", "주사위가 1개 남았을 때 주사위를 던져 「2 또는 6」가 나왔을 경우, 「싱글」로 선택할 수 있으며 「무효」가 발생하지 않지만, 이번 선택으로는 점수를 획득할 수 없다. 해당 효과는 양측 모두에게 적용된다"], "giovanna": ["전복 · Ⅱ", "이번 턴에 아군의 「콤보」가 발생한 적이 없다면 상대를 격파할 수 없으며, 피해로 해당 상대의 「HP」를 1pt 미만으로 감소시킬 수 없다"], "bellac": ["풍요 · Ⅶ", "주사위가 1개 남았을 때 주사위를 던져 「콤보」가 발생하면, 「하얀 주사위」 1개를 추가로 획득하고 턴 종료 후 사라진다(주사위 최대 보유 수량 8개)"], "mielle": ["균형 · Ⅶ", "아군의 이번 턴에 「콤보」가 발생하지 않았을 경우, 「결산」 시 이미 획득한 「점수」가 40% 감소된다. 「콤보」가 발생했을 경우, 발생 시 현재 「점수」의 20%에 해당하는 점수를 추가로 획득한다"], "tasia": ["전복 · Ⅳ", "상대는 아군이 장착한 「잔상 휘장」과 「소장품」 효과를 무시한다"]}};
+// 획득처 (공식 한국어, 게임 데이터 accesspath 기준)
+OFF.src={"dice": {"pale": ["기본 제공"], "laurel": ["앰브로즈에게 승리 시 획득"], "emerald1": ["골드러너 사냥꾼에게 승리 시 획득"], "cosmic": ["마의에게 승리 시 획득"], "lapis1": ["「거스른 칼날」에게 승리 시 획득"], "emerald2": ["「큰바위」 블런트에게 승리 시 획득"], "indigo": ["「말라깽이」 와이엇에게 승리 시 획득"], "lapis2": ["「블랙버드」에게 승리 시 획득"], "goldvein": ["「역전의 명수」 브리지트에게 승리 시 획득"], "obsidian": ["냉담한 제시카에게 승리 시 획득"], "gunmetal1": ["진지한 골드러너에게 승리 시 획득"], "ebony": ["냐냐에게 승리 시 획득"], "gunmetal2": ["「기술자」 세비니에게 승리 시 획득"], "startrace": ["「운명의 추격자」 브랜든에게 승리 시 획득"], "amethyst1": ["진지한 골드러너에게 승리 시 획득"], "rosesalt1": ["「그레이 풋」에게 승리 시 획득"], "amethyst2": ["프랑수아 노인에게 승리 시 획득"], "rosesalt2": ["「기술자」 세비니에게 승리 시 획득"], "magma": ["「막 던지기」 조이스에게 승리 시 획득"], "opaline1": ["「블랙버드」에게 승리 시 획득"], "sardonyx1": ["「단도」에게 승리 시 획득"], "limestone1": ["즐거운 R8-DIO에게 승리 시 획득"], "opaline2": ["활발한 골드러너에게 승리 시 획득"], "sardonyx2": ["「치명적인 정밀함」 프레아에게 승리 시 획득"], "limestone2": ["「그레이 풋」에게 승리 시 획득", "「산맥」에게 승리 시 획득"], "gold": ["파티 서버에게 승리 시 획득"], "diamond1": ["벨라크에게 승리 시 획득"], "diamond2": ["과묵한 남자에게 승리 시 획득"], "topaz1": ["프랑수아 노인에게 승리 시 획득"], "topaz2": ["그리븐에게 승리 시 획득"], "pebble1": ["골드러너 사냥꾼에게 승리 시 획득"], "pebble2": ["영리한 여성에게 승리 시 획득", "지오바나 · 피살리아에게 승리 시 획득"], "turquoise": ["친절한 정비사에게 승리 시 획득"], "mint": ["「10분 내 수리」 드레즈에게 승리 시 획득", "「톱니」에게 승리 시 획득"], "amber": ["「거스른 칼날」에게 승리 시 획득", "기록 임무 「천국의 날」 완료 후 획득"], "vermilion": ["냐냐에게 승리 시 획득", "위지 엄마에게 승리 시 획득"], "smoky": ["즐거운 R8-DIO에게 승리 시 획득"], "forest": ["앨리게이터에게 승리 시 획득", "올드 에덴의 「수집가」에게서 교환으로 획득"], "lead": ["딜런에게 승리 시 획득", "빈센트 존스에게 승리 시 획득"], "plum": ["「기술자」 세비니에게 승리 시 획득", "벤트리스에게 승리 시 획득"]}, "cu": {"mech": ["기본 제공"], "sword": ["「말라깽이」 와이엇에게 승리 시 획득"], "bike": ["빈센트 존스에게 승리 시 획득"], "clock": ["위지 엄마에게 승리 시 획득"], "brass": ["타시아에게 승리 시 획득"], "scarlet": ["「10분 내 수리」 드레즈에게 승리 시 획득"], "essence": ["마의에게 승리 시 획득"], "prism": ["「그레이 풋」에게 승리 시 획득"], "matrix": ["냉담한 제시카에게 승리 시 획득"], "fuel": ["「큰바위」 블런트에게 승리 시 획득"], "rhythm": ["위지 엄마에게 승리 시 획득"], "hand": ["「말라깽이」 와이엇에게 승리 시 획득"], "lucent": ["멜에게 승리 시 획득"], "amberc": ["친절한 정비사에게 승리 시 획득"], "charge": ["「산맥」에게 승리 시 획득"], "cookware": ["올드 에덴의 「수집가」에게서 교환으로 획득"], "knife": ["지오바나 · 피살리아에게 승리 시 획득"], "floatie": ["올드 에덴의 「수집가」에게서 교환으로 획득"], "recorder": ["황야의 여행자에게 승리 시 획득"], "sail": ["「톱니」에게 승리 시 획득"], "candy": ["황야의 여행자에게 승리 시 획득"], "phone": ["위지 아빠에게 승리 시 획득"], "stereo": ["순박한 골드러너에게 승리 시 획득"], "camera": ["「톱니바퀴」 제이거에게 승리 시 획득"], "scout": ["올드 에덴의 「수집가」에게서 교환으로 획득"], "oven": ["올드 에덴의 「수집가」에게서 교환으로 획득"], "bubble": ["냐냐에게 승리 시 획득"], "astrite": ["올드 에덴의 「수집가」에게서 교환으로 획득"], "world": ["「치명적인 정밀함」 프레아에게 승리 시 획득"], "horn": ["딜런에게 승리 시 획득"], "stasis": ["벤트리스에게 승리 시 획득"], "shimmer": ["빈센트 존스에게 승리 시 획득"], "pearl": ["냉담한 제시카에게 승리 시 획득"], "rift": ["「10분 내 수리」 드레즈에게 승리 시 획득"], "lamp": ["미엘에게 승리 시 획득"]}, "em": {"fate": ["기본 제공"], "bedrock": ["앨리게이터에게 승리 시 획득"], "elixir": ["앰브로즈에게 승리 시 획득"], "resound": ["「역전의 명수」 브리지트에게 승리 시 획득"], "ensemble": ["「운명의 추격자」 브랜든에게 승리 시 획득"], "flare": ["「막 던지기」 조이스에게 승리 시 획득"], "everlight": ["파티 서버에게 승리 시 획득"]}};
+// ======================= 상태 =======================
+const $=id=>document.getElementById(id);
+const LS='wuwaDiceV2';
+let L={sq:['pale','pale','pale','pale','pale','pale'],em:'fate',lv:1,cu:['none','none','none']};
+let T; // 턴 상태
+try{const s=JSON.parse(localStorage.getItem(LS));if(s&&s.sq)L=s;}catch(e){}
+// 게임 데이터(MaxCount) 기준 주사위별 최대 장착 수
+const MAXC={pale:6,laurel:1,emerald1:1,cosmic:1,lapis1:1,emerald2:2,indigo:2,lapis2:2,goldvein:1,obsidian:2,gunmetal1:1,ebony:2,gunmetal2:2,startrace:1,amethyst1:2,rosesalt1:1,amethyst2:2,rosesalt2:2,magma:1,opaline1:1,sardonyx1:1,limestone1:1,opaline2:2,sardonyx2:2,limestone2:2,gold:1,diamond1:1,diamond2:2,topaz1:1,topaz2:2,pebble1:1,pebble2:2,turquoise:2,mint:2,amber:2,vermilion:2,smoky:2,forest:2,lead:2,plum:2};
+// 저장된 덱이 규칙에 어긋나면 하얀 주사위/빈칸으로 정리
+function sanitizeLoadout(){
+  const c={};let leg=false;
+  L.sq=L.sq.map(id=>{if(!SQM[id])return 'pale';const isLeg=SQM[id].r==='전설';
+    if((c[id]||0)>=(MAXC[id]||1)||(isLeg&&leg))return 'pale';c[id]=(c[id]||0)+1;if(isLeg)leg=true;return id;});
+  const seen=new Set();L.cu=L.cu.map(id=>{if(id==='none'||!CUM[id])return 'none';if(seen.has(id))return 'none';seen.add(id);return id;});
+}
+sanitizeLoadout();
+// 상대 효과(블랙버드·산맥)로 이번 판에만 바뀐 주사위. 덱은 그대로 둔다
+const SWAP_OPP=['blackbird','sierra'];
+let MSQ=null;try{const m=JSON.parse(localStorage.getItem('wuwaDiceMatchSq'));if(m&&m.length===6)MSQ=m;}catch(e){}
+function curSq(){return (MSQ&&SWAP_OPP.includes(OPP_ID))?MSQ:L.sq;}
+function saveMSQ(){if(MSQ)localStorage.setItem('wuwaDiceMatchSq',JSON.stringify(MSQ));else localStorage.removeItem('wuwaDiceMatchSq');}
+function baseList(){return curSq().concat(OPP_ID==='sevigny'?['pale']:[]);}
+// 턴 중 추가된 하얀 주사위(벨라크 효과)까지 포함
+function sqList(){const b=baseList();const ex=(T&&T.extra)||0;return b.concat(Array(ex).fill('pale'));}
+function NS(){return sqList().length;}
+const arr=(v)=>Array(NS()).fill(v);
+function newTurnState(){const n=baseList().length;const a=v=>Array(n).fill(v);return{extra:0,t:0,rolling:a(1),faces:a(0),prev:a(0),keeps:0,once:{},odd:false,even:false,comboed:false,rollIdx:0,elixUsed:0,laurelOff:false,goldveinOff:false,kind4:false};}
+T=newTurnState();
+let FLAGS={sailUsed:false,bubble:false,cookware:false,knife:false,lastBust:false};
+
+function opts(){
+  const pp=($('pairPts').value||'').split(',').map(x=>+x||0);
+  return{pair:[0,...pp,0,0,0,0,0,0].slice(0,7),st3:+$('st3').value||0,st4:+$('st4').value||0,healW:+$('healW').value||0};
+}
+function has(c){return L.cu.includes(c)}
+function cnt(id){return curSq().filter(x=>x===id).length}
+
+// ======================= 규칙 엔진 =======================
+function mkCtx(){
+  const o=opts();
+  const tasia=OPP_ID==='tasia';
+  const o2=OPP[OPP_ID]||OPP.none;
+  const base=sqList();const sq=base.concat(Array(Math.max(0,8-base.length)).fill('pale'));
+  return{sq,sqBase:base,em:tasia?'fate':L.em,lv:tasia?1:L.lv,cu:tasia?new Set(['none']):new Set(L.cu),o,opp:OPP_ID,ph:+$('phase').value||1,turn:+$('turnNo').value||1,cursed:+$('cursed').value,maxHp:oppMaxHp(),
+    elix:(L.em==='elixir'||cnt('laurel'))?+$('elixNum').value:0,
+    marks:Math.max(0,Math.min(4,+$('marks').value||0)),
+    hp:+$('oppHp').value||oppMaxHp()||0,flags:{...FLAGS,bubble:(+$('turnNo').value||1)<=2}};
+}
+function ctxT(){return{...T,once:{...T.once},t:Math.max(0,+$('tPts').value||0),heat:+$('heat').value||0,blazing:L.em==='flare'&&OPP_ID!=='tasia'&&(+$('heat').value||0)>=(L.lv>=3?7:8),prev:T.prev.slice()};}
+const tri=f=>f===1?1000:f*100, MULT={3:1,4:2,5:4,6:8};
+const heatCap=c=>c.em==='flare'?(c.lv>=3?7:8):99;
+
+// 한 주사위 눈 뽑기(가중치)
+// 게임 데이터(FaceProb) 기준 면별 가중치
+const FACEW={pale:[1000,1000,1000,1000,1000,1000],turquoise:[2330,1000,2330,1000,2330,1000],mint:[1000,2330,1000,2330,1000,2330],forest:[2250,1375,1375,1375,2250,1375]};
+function drawFace(type,c,rng){
+  const w=FACEW[type]||FACEW.pale;let sum=0;for(const x of w)sum+=x;let r=rng()*sum;
+  for(let f=1;f<=6;f++){r-=w[f-1];if(r<=0)return f;}return 6;
+}
+// 굴리기: idx = 굴릴 슬롯들. 반환 [[slot,face]...]. S(상태)를 갱신(onlyFaces=true면 갱신 안 함)
+function rollDice(idx,S,c,rng,onlyFaces){
+  const out={};const ty=i=>c.sq[i];
+  const pairs={};
+  for(const i of idx){
+    const t=ty(i);let f=0;
+    if(t==='laurel'&&c.elix&&!S.laurelOff)f=c.elix;
+    else if(t==='amber'&&S.prev[i]&&!S.once.amber){f=S.prev[i];if(!onlyFaces)S.once.amber=1;}
+    else if(t==='vermilion'&&S.prev[i]){f=1+Math.floor(rng()*5);if(f>=S.prev[i])f++;}
+    else if((t==='diamond1'||t==='diamond2')&&idx.length===1&&c.marks>=2){f=t==='diamond1'?(rng()<.5?1:5):[1,3,5][Math.floor(rng()*3)];}
+    else if(['smoky','obsidian','amethyst1','amethyst2'].includes(t)&&cnt2(c,t)===2&&pairs[t]!==undefined){
+      const a=pairs[t];
+      if(t==='smoky')f=7-a;
+      else if(t==='obsidian')f=rng()<.5?a:1+Math.floor(rng()*6);
+      else if(t==='amethyst1'){if(rng()<.5){const n=[a-1,a+1].filter(x=>x>=1&&x<=6);f=n[Math.floor(rng()*n.length)];}else f=1+Math.floor(rng()*6);}
+      else {f=1+Math.floor(rng()*5);if(f>=a)f++;}
+    }
+    else f=drawFace(t,c,rng);
+    if(pairs[t]===undefined)pairs[t]=f;
+    out[i]=f;
+  }
+  for(const i of idx)if(ty(i)==='goldvein'&&!S.goldveinOff){const o=idx.filter(j=>j!==i);if(o.length)out[i]=out[o[Math.floor(rng()*o.length)]];}
+  if(c.opp==='mamawedge')for(const i of idx)if(out[i]===5)out[i]=6;
+  return idx.map(i=>[i,out[i]]);
+}
+function cnt2(c,t){return c.sq.filter(x=>x===t).length}
+
+// 굴림 시점 효과(점수 등) 적용
+function onRoll(S,faces,c,rng){
+  let add=0;
+  if(rng&&c.opp==='r8dio'&&S.rollIdx>0&&rng()<.3)S.t/=2;
+  if(c.opp==='manfred'&&c.ph===3&&S.rollIdx===3)add+=300;
+  if(rng&&c.opp==='earnest')S.hurt=(S.hurt||0)+150*faces.filter(x=>x[1]===1).length;
+  if(c.cu.has('candy'))add+=30;
+  if(c.cu.has('sail')&&faces.length===1&&!c.flags.sailUsed&&!S.once.sail){add+=450;S.once.sail=1;}
+  if(c.em==='flare'){
+    if(S.blazing){const sum=faces.reduce((a,b)=>a+b[1],0);add+=sum*(c.lv>=2?20:15)*(c.lv>=3?1.2:1);if(c.cu.has('stasis')&&S.rollIdx>0)add+=75;}
+    S.heat+=1;if(!S.blazing&&S.heat>=heatCap(c))S.blazing=true;
+  }
+  S.rollIdx++;S.t+=add;
+}
+
+// 손(득점 조합) 후보: dice=[{i,t,f}] (f는 취급하는 눈)
+function handTypes(d,c,S){
+  const n=d.length,fs=d.map(x=>x.f),res=[];
+  const R=c.em==='resound',E=c.em==='ensemble';
+  if(n===1){const x=d[0];
+    if(x.f===1)res.push({k:'one',b:100+(c.em==='bedrock'?50:0)+(c.cu.has('mech')?25:0)});
+    if(x.f===5)res.push({k:'five',b:50+(c.em==='bedrock'?25:0)+(c.cu.has('sword')?25:0)});
+    if(x.f===2){
+      if(x.t==='gold')res.push({k:'s2',b:50+50*c.marks});
+      if(x.t==='topaz1'&&c.marks>=1)res.push({k:'s2',b:50});
+      if(x.t==='topaz2'&&c.marks>=1)res.push({k:'s2',b:0});
+      if(c.em==='everlight'&&(c.marks>=4||(c.marks>=3&&S.rollIdx===1)))res.push({k:'s2',b:c.lv>=2?120:100});
+    }
+    if(c.elix&&c.em==='elixir'&&x.f===c.elix)res.push({k:'elix',b:0});
+    if(c.opp==='shrewd'&&S.nRoll===1&&(x.f===2||x.f===6))res.push({k:'s0',b:0});
+    return res;
+  }
+  const same=fs.every(f=>f===fs[0]);
+  if(same&&n>=3&&n<=6&&!R&&!E)res.push({k:'kind',n,b:tri(fs[0])*MULT[n]});
+  if(same&&n===2&&R)res.push({k:'pair',b:c.o.pair[fs[0]]});
+  const so=fs.slice().sort((a,b)=>a-b);const cons=so.every((f,j)=>j===0||f===so[j-1]+1);
+  if(cons){
+    // 군무의 휘장: 3개 600 / 4개 750 / 5개 900 / 6개 1250 (게임 내 확인값)
+    if(E){if(n>=3)res.push({k:'st',n,b:[0,0,0,600,750,900,1250][n]});}
+    else if(n===6)res.push({k:'st',n,b:1500});
+    else if(n===5)res.push({k:'st',n,b:so[0]===1?500:750});
+  }
+  if(n===6&&!R&&!E){const m={};fs.forEach(f=>m[f]=(m[f]||0)+1);if(Object.values(m).every(v=>v===2))res.push({k:'3p',b:1000});}
+  return res;
+}
+// 분할 열거
+function partitions(d,c,S){
+  const n=d.length,out=[];
+  const rec=(mask,acc)=>{
+    if(mask===0){out.push(acc.slice());return;}
+    let i=0;while(!(mask&(1<<i)))i++;
+    const rest=mask&~(1<<i);
+    // rest의 부분집합 + i
+    for(let sub=rest;;sub=(sub-1)&rest){
+      const m=sub|(1<<i);const dd=[];for(let j=0;j<n;j++)if(m&(1<<j))dd.push(d[j]);
+      for(const h of handTypes(dd,c,S)){acc.push({...h,d:dd});rec(mask&~m,acc);acc.pop();}
+      if(sub===0)break;
+    }
+  };
+  rec((1<<n)-1,[]);return out;
+}
+// 남기기 평가. keep=[{i,f}], left=남은 주사위 수. 반환 null(불가) 또는 효과
+function evalKeep(keep,left,S,c){
+  // 별자취: 1을 원하는 숫자로
+  let variants=[keep.map(x=>({i:x.i,t:c.sq[x.i],f:x.f,rf:x.f}))];
+  const st=keep.findIndex(x=>c.sq[x.i]==='startrace'&&x.f===1);
+  if(st>=0&&!S.once.startrace){for(let f=2;f<=6;f++){const v=variants[0].map(x=>({...x}));v[st].f=f;v[st].wild=1;variants.push(v);}}
+  let best=null;
+  for(const d of variants){
+    for(const P of partitions(d,c,S)){
+      const r=scorePartition(P,d,left,S,c);
+      if(r&&(!best||r.val>best.val))best=r;
+    }
+  }
+  return best;
+}
+function scorePartition(P,d,left,S,c){
+  const k=d.length,combo=left===0;
+  const pairsN=P.filter(h=>h.k==='pair').length;
+  const singles=P.filter(h=>['one','five','s2','elix','s0'].includes(h.k));
+  let pts=0,dmg=0,heal=0,heat=0;
+  // 영약 숫자 싱글은 휘장 효과가 남아 있을 때만 (턴당 3회, Lv3 4회)
+  {const ne=P.filter(h=>h.k==='elix').length;if(ne&&ne>(c.lv>=3?4:3)-(S.elixUsed||0))return null;}
+  const indigo=d.some(x=>x.t==='indigo')&&k%2===1, ebony=d.some(x=>x.t==='ebony')&&k%2===0;
+  const firstKeep=S.keeps===0;
+  for(const h of P){
+    let pct=0;
+    const multi=h.d.length;
+    if(c.em==='bedrock'&&c.lv>=2&&multi>=4)pct+=.2;
+    if(indigo)pct+=.1; if(ebony)pct+=.1;
+    if(h.k==='st'){if(c.cu.has('bike'))pct+=.1;if(c.em==='ensemble'&&c.lv>=2)pct+=.2;}
+    if(h.k==='pair'||h.k==='3p'||h.k==='kind'){if(c.cu.has('clock'))pct+=.1;}
+    if(h.k==='pair'&&c.em==='resound'&&c.lv>=2&&pairsN>=2)pct+=.1;
+    if(c.cu.has('camera')&&S.comboed)pct+=.1;
+    if(c.cu.has('hand')&&P.length===2&&singles.length===2&&k===2&&(h.k==='one'||h.k==='five'))pct+=.3;
+    if(c.cu.has('recorder')&&c.flags.lastBust&&firstKeep)pct+=.3;
+    const isSingle=singles.includes(h), fsH=h.d.map(x=>x.f);
+    if(c.opp==='mel')pct+=isSingle?1:-.5;
+    if(c.opp==='ambrose'&&c.ph>=1&&fsH.some(f=>f===1||f===5))pct-=.2;
+    if(c.opp==='brandon'&&c.ph>=2&&fsH.some(f=>f%2===0))pct+=.1;
+    if(c.opp==='backblade'&&c.cursed>=0&&h.d.some(x=>x.i===c.cursed))pct-=.7;
+    pts+=h.b*(1+pct);
+    const has15=h.d.some(x=>x.f===1||x.f===5);
+    const ev2=c.em==='everlight'&&(c.marks>=4||(c.marks>=3&&S.rollIdx===1));
+    for(const x of h.d){
+      const t=x.t,f=x.f;
+      if(t==='magma')pts+=S.blazing?125:75;
+      if(t==='cosmic'&&!has15&&h.k!=='elix'&&h.k!=='s2')pts+=100;
+      if(t==='cosmic'&&!has15&&h.k==='s2')pts+=100;
+      const isEl=c.elix&&f===c.elix;
+      if(t==='lapis1')pts+=f*(isEl?20:10);
+      if(t==='lapis2')pts+=f*(isEl?12:6);
+      if((t==='gunmetal1'||t==='gunmetal2')&&(h.k==='pair'||h.k==='3p'||h.k==='kind'))pts+=t==='gunmetal1'?75:50;
+      if((t==='rosesalt1'||t==='rosesalt2')&&(h.k==='st'||singles.includes(h)))pts+=t==='rosesalt1'?75:50;
+      if(t==='emerald1'&&(f===1||f===5))pts+=50;
+      if(t==='emerald2'&&f===5)pts+=50;
+      if(t==='laurel'&&[2,3,4,6].includes(x.rf))pts+=100;
+      if(t==='pebble1'&&c.marks>=2)pts+=100;
+      if(t==='pebble2'&&c.marks>=3)pts+=100;
+      if(ev2&&f===2&&h.k!=='s2')pts+=c.lv>=2?120:100;
+      if(S.blazing){if(t==='opaline1')heal+=100*f;if(t==='opaline2')heal+=75*f;if(t==='sardonyx1')dmg+=25*f;if(t==='sardonyx2')dmg+=20*f;}
+      if(c.em==='flare'&&!S.blazing){if(t==='magma')heat+=1;}
+      if(t==='limestone1')heat+=2;if(t==='limestone2')heat+=1;
+    }
+  }
+  const once={};let hurt=0;
+  const pairish=P.some(h=>h.k==='pair'||h.k==='3p'||h.k==='kind');
+  if((c.opp==='bridget'&&c.ph>=1)||c.opp==='mechanic'){if(pairish&&!S.once.envPair){pts+=c.opp==='mechanic'?200:100;once.envPair=1;}}
+  if(c.opp==='hunter'&&!S.once.envSt&&P.some(h=>h.k==='st')){pts+=200;once.envSt=1;}
+  if(c.opp==='brandon'&&c.ph>=1&&pairish)hurt+=100;
+  if(c.opp==='mayi'&&k%2===0)hurt+=444;
+  if(c.opp==='jessica'&&k===1)hurt+=300;
+  if(c.opp==='grayfoot')hurt+=200;
+  if(c.opp==='freya')heal+=15*d.reduce((a,x)=>a+x.f,0);
+  if(c.cu.has('brass')&&k>=4&&!S.once.brass){pts+=100;once.brass=1;}
+  if(c.cu.has('scarlet')&&k<=2&&!S.once.scarlet){pts+=100;once.scarlet=1;}
+  if(c.cu.has('lucent')&&k===3)pts+=100;
+  if(c.cu.has('charge'))pts+=10*k;
+  if(c.cu.has('pearl')&&!S.once.pearl&&P.some(h=>h.k==='st'&&h.n>=4)){pts+=150;once.pearl=1;}
+  if(c.cu.has('rift')&&!S.once.rift&&pairsN>=2){pts+=150;once.rift=1;}
+  if(c.cu.has('fuel')&&!S.kind4&&P.some(h=>h.k==='kind')){pts+=120;once.kind4=1;}
+  if(c.em==='resound'&&c.lv>=3&&P.every(h=>h.k==='pair'))pts+=50;
+  if(c.cu.has('knife')&&c.flags.knife&&firstKeep)pts+=150;
+  if(c.cu.has('rhythm')&&S.keeps===2)dmg+=100;
+  const ensD=c.em==='ensemble'&&c.lv>=3&&k>=5&&!S.once.ens;if(ensD)once.ens=1;
+  // 납/자두
+  if(d.some(x=>x.t==='lead')&&P.every(h=>h.k==='pair'||h.k==='3p'||h.k==='kind'))heal+=100;
+  if(d.some(x=>x.t==='plum')){const o=d.map(x=>x.f);if(new Set(o).size===o.length)heal+=100;}
+  // 비약
+  let elT=0,elFree=0;
+  if(c.em==='elixir'&&c.elix){
+    for(const x of d){if(x.f===c.elix)elT++;if(x.t==='emerald1'&&(x.f===1||x.f===5))elFree++;if(x.t==='emerald2'&&x.f===5)elFree++;}
+    const lim=c.lv>=3?4:3;const use=Math.min(elT,Math.max(0,lim-S.elixUsed));
+    const per=c.lv>=2?100:75;dmg+=(use+elFree)*per;
+    const before=S.elixUsed+(S.elixFree||0),after=before+use+elFree;
+    if(c.cu.has('shimmer')&&before<2&&after>=2)pts+=150;
+    once._elix=use;once._elixFree=elFree;
+  }
+  // 전체 배율
+  // 「획득하는 (모든) 점수 N% 증가」류는 결산 때 턴 점수 전체에 곱한다 (settleApply). 여기서는 화염 상태 보너스만.
+  let mul=1;if(c.em==='flare'&&c.lv>=3&&S.blazing)mul+=.2;
+  pts*=mul;
+  if(ensD)dmg+=.2*pts;
+  // 콤보 보너스: 전부 남긴 뒤 「다시 던지기」를 눌러야 콤보가 발생하므로, 바로 결산하면 붙지 않는다
+  let cpts=0,cheal=0;
+  if(combo){
+    if(c.em==='bedrock'&&c.lv>=3)cpts+=450;
+    if(c.cu.has('phone'))cpts+=100;
+    if(c.opp==='soiree')cheal+=300;
+    if(c.opp==='manfred'&&c.ph>=2)cheal+=500;
+  }
+  if(d.some(x=>x.wild))once.startrace=1;
+  const odd=d.some(x=>x.rf%2===1),even=d.some(x=>x.rf%2===0);
+  const echo=c.opp==='sawtooth'?200:(c.opp==='joyce'&&c.ph>=2)?100:0;
+  if(echo){if(hurt>0)dmg+=echo;if(dmg>0)hurt+=echo;}
+  const val=pts+cpts+dmg+(heal+cheal)*healVal(c)-hurt*c.o.healW;
+  const nums=d.reduce((a,x)=>a|(1<<x.rf),0);
+  return{pts,cpts,cheal,dmg,heal,hurt,heat,once,combo,odd,even,val,P,nums};
+}
+// 남긴 뒤 상태
+function applyKeep(S,r,keepIdx,c){
+  const N={...S,once:{...S.once,...r.once},prev:S.prev.slice()};
+  delete N.once._elix;delete N.once._elixFree;
+  delete N.pre;
+  N.elixUsed=(S.elixUsed||0)+(r.once._elix||0);N.elixFree=(S.elixFree||0)+(r.once._elixFree||0);
+  if(r.once.kind4)N.kind4=true;
+  N.dmgT=(S.dmgT||0)+r.dmg+(c.opp==='gribbin'?r.heal:0);N.t=S.t+r.pts;N.safe=(S.safe||0)+r.dmg+r.heal*healVal(c)-r.hurt*c.o.healW;N.nums=(S.nums||0)|r.nums;
+  N.keeps=S.keeps+1;N.odd=S.odd||r.odd;N.even=S.even||r.even;
+  if(c.em==='flare'&&!S.blazing){N.heat=S.heat+r.heat;if(N.heat>=heatCap(c))N.blazing=true;}
+  N.rolling=S.rolling.slice();for(const i of keepIdx)N.rolling[i]=0;
+  if(r.combo){
+    // 바로 결산할 때 쓰는 상태 (콤보 미발생)
+    N.pre={t:N.t,comboed:!!S.comboed};
+    N.t+=r.cpts||0;if(r.cheal)N.safe+=r.cheal*healVal(c);
+    N.rolling=Array(S.rolling.length).fill(1);N.comboed=true;N.laurelOff=true;N.goldveinOff=true;
+    if(c.cu.has('stereo')&&!S.once.stereo){N.t+=Math.floor(N.t*.1+1e-9);N.once.stereo=1;}
+    if(c.opp==='mielle')N.t*=1.2;
+    N.prev=Array(S.rolling.length).fill(0);
+    // 벨라크(풍요 · Ⅶ): 주사위가 1개 남았을 때 던져 콤보 → 하얀 주사위 1개 추가 (턴 끝까지, 최대 8개)
+    if(c.opp==='bellac'&&S.nRoll===1&&N.rolling.length<8){N.extra=(S.extra||0)+1;N.rolling.push(1);N.prev.push(0);}
+  }
+  return N;
+}
+// 결산할 때 값
+function endBonus(S,c){
+  let b=0;const left=S.rolling.filter(Boolean).length;
+  if(c.cu.has('essence')&&S.odd&&S.even)b+=100;
+  if(c.cu.has('prism')&&S.odd&&!S.even)b+=120;
+  if(c.cu.has('matrix')&&S.even&&!S.odd)b+=200;
+  if(c.cu.has('amberc')&&left===3)b+=150;
+  if(c.cu.has('scout')&&S.t<900)b+=150;
+  return b;
+}
+// 결산 배율 (인게임 실측 2026-12-26): 모두 결산 때 턴 점수 전체(사탕·콤보 보너스·결산 고정 보너스 포함)에 차례로 곱하고,
+// 각 단계의 증가분은 버림. 예: 4030 → 조리 도구 +403 → 미니어처 +221(4433×5%). 요리 에코의 1200 판정은 배율 적용 전 턴 점수 기준.
+function settleApply(t,t0,c,cmb){
+  // 인게임 실측 (2026-12-28, 게임 결산 내역 기준):
+  //  1) 휴대용 조리 도구 → 요리 에코(현재 점수 1200 초과)를 먼저 차례로 곱한다 (증가분 버림)
+  //  2) 그다음 「획득하는 점수 ±N%」(미니어처·버블·상대 효과)를 모두 더해 한 번에 곱하고 소수점 버림
+  //  예: 3018 → 요리 에코 +301 = 3319 → ×(1 + 10% - 30%) = 2655.2 → 2655 (버블 +331, 만프레드 -995)
+  //      1750 → 요리 에코 +175 = 1925 → ×(1 + 5% + 10% - 30%) = 1636 / 4030 → 조리 도구 +403 → ×1.05 = 4654
+  const fl=x=>Math.floor(x+1e-9);
+  if(c.cu.has('cookware')&&c.flags.cookware)t+=fl(t*.1);
+  if(c.cu.has('oven')&&t0>1200)t+=fl(t*.1);
+  let pct=0;
+  if(c.cu.has('world'))pct+=.05;
+  if(c.cu.has('bubble')&&c.flags.bubble)pct+=.1;
+  if(c.opp==='honest'&&c.turn>=5)pct+=.3;
+  if(c.opp==='joyce'&&c.turn%2===1)pct-=.15;
+  if(c.opp==='manfred'&&c.turn<=2)pct-=.3;
+  if(c.opp==='bridget'&&c.ph>=2&&cmb)pct+=.15; // 브리짓 2단계: 콤보 후 결산 시 획득 점수 +15% (다른 ±% 효과와 합산)
+  if(pct)t=fl(t*(1+pct));
+  return t;}
+function healVal(c){return c.opp==='gribbin'?1:c.opp==='papawedge'?c.o.healW-1:c.o.healW;}
+function capV(v,c,S){
+  if(c.opp==='rocky'&&c.maxHp)v=Math.min(v,.25*c.maxHp);
+  if(c.hp>0){const lim=(c.opp==='giovanna'&&!(S&&(S.pre?S.pre.comboed:S.comboed)))?c.hp-1:c.hp;return Math.min(v,lim);}
+  return v;}
+function stopValue(S,c){
+  const pre=S.pre,cmb=pre?pre.comboed:S.comboed;let t=pre?pre.t:S.t;
+  if(c.opp==='mielle'&&!cmb)t*=.6;
+  t+=endBonus(S,c);t=settleApply(t,pre?pre.t:S.t,c,cmb);if(c.em==='everlight'&&c.lv>=3)t+=50*c.marks;
+  if(c.opp==='ambrose'&&c.ph>=2){let u=0;for(let f=1;f<=6;f++)if((S.nums||0)&(1<<f))u++;t+=75*u;}
+  if(c.opp==='shiv'&&t<300)t+=300;
+  if(c.opp==='dylan'&&t<500)t=0;
+  let extra=0;
+  if(c.opp==='lively'&&S.keeps>=3)extra+=.3*t*healVal(c);
+  const echo=c.opp==='sawtooth'?200:(c.opp==='joyce'&&c.ph>=2)?100:0;
+  if(echo&&t>0)extra-=echo*c.o.healW;
+  return capV(t+(S.safe||0),c,S)+extra;}
+// 결산 시 상대가 실제로 받는 피해 (점수 + 이번 턴 즉시 피해)
+function oppDamage(S,c){
+  const pre=S.pre,cmb=pre?pre.comboed:S.comboed;let t=pre?pre.t:S.t;
+  if(c.opp==='mielle'&&!cmb)t*=.6;
+  t+=endBonus(S,c);t=settleApply(t,pre?pre.t:S.t,c,cmb);if(c.em==='everlight'&&c.lv>=3)t+=50*c.marks;
+  if(c.opp==='ambrose'&&c.ph>=2){let u=0;for(let f=1;f<=6;f++)if((S.nums||0)&(1<<f))u++;t+=75*u;}
+  if(c.opp==='shiv'&&t<300)t+=300;
+  if(c.opp==='dylan'&&t<500)t=0;
+  return {score:t,dmg:capV(t+(S.dmgT||0),c,S)};}
+function bustValue(S,c){
+  let v=(c.cu.has('floatie')?S.t*.15:0)+(S.safe||0);
+  if(c.opp==='wyatt')v-=500*c.o.healW;
+  if(c.opp==='silent'&&c.turn%2===1)v-=500*c.o.healW;
+  return capV(v,c,S);}
+
+// 가능한 모든 남기기
+function allKeeps(S,faces,c){
+  // faces: [[slot,face]]
+  const n=faces.length,res=[],seen=new Set();S.nRoll=n;
+  for(let m=1;m<(1<<n);m++){
+    const keep=[];for(let j=0;j<n;j++)if(m&(1<<j))keep.push({i:faces[j][0],f:faces[j][1]});
+    if(c.opp==='vincent'&&keep.length<2)continue;
+    if(c.opp==='wanderer'&&keep.length>4)continue;
+    const key=keep.map(x=>c.sq[x.i]+':'+x.f).sort().join('|');
+    if(seen.has(key))continue;seen.add(key);
+    const r=evalKeep(keep,n-keep.length,S,c);
+    if(r)res.push({keep,r});
+  }
+  return res;
+}
+
+// ---------- 기준 DP (하얀 주사위) ----------
+let dpCache=new Map();
+// 덱 기준 근사: 남은 주사위를 덱 주사위(월계관 제외)의 평균 눈 분포로 굴린다고 보고,
+// 굴림마다 붙는 점수(무지개 사탕), 영약 숫자 싱글(피해), 비취 1·5 보너스, 결산 배율을 넣는다.
+function dpParams(c){
+  const ts=(c.sqBase&&c.sqBase.length?c.sqBase:c.sq.slice(0,6)).filter(t=>t!=='laurel');
+  const q=[0,0,0,0,0,0,0];
+  for(const t of (ts.length?ts:['pale'])){const w=FACEW[t]||FACEW.pale;const s=w.reduce((x,y)=>x+y,0);for(let f=1;f<=6;f++)q[f]+=w[f-1]/s/(ts.length||1);}
+  const rb=c.cu.has('candy')?30:0;
+  const elixOn=c.em==='elixir'&&c.elix?c.elix:0, ePer=c.lv>=2?100:75;
+  const nE1=ts.filter(t=>t==='emerald1').length,nE2=ts.filter(t=>t==='emerald2').length,nT=ts.length||1;
+  const em1=(nE1*(50+(c.em==='elixir'&&c.elix?ePer:0)))/nT, em5=((nE1+nE2)*(50+(c.em==='elixir'&&c.elix?ePer:0)))/nT;
+  const m=settleApply(10000,10000,c)/10000;
+  return{q,rb,elixOn,ePer,em1,em5,m};
+}
+function baseDP(c,noElix){
+  const core=coreDP(c,noElix);const hk=c.hp>0?Math.ceil(c.hp/25)*25:0;
+  const key=core.ckey+'|'+hk;if(core.views.has(key))return core.views.get(key);
+  const v={...core,key,TM:hk||36000};let V=null;
+  v.at=(t,n,e)=>{if(!V)V=core.buildV(v.TM);return V(t,n,e);};
+  core.views.set(key,v);return v;
+}
+function coreDP(c,noElix){
+  const P=dpParams(c);if(noElix)P.elixOn=0;
+  const key=[c.em,c.lv,c.cu.has('mech'),c.cu.has('sword'),(c.sqBase||[]).join('.'),P.rb,P.elixOn,P.m.toFixed(4)].join();
+  if(dpCache.has(key))return dpCache.get(key);
+  const {q,rb,elixOn,ePer,em1,em5,m}=P;
+  const one=100+(c.em==='bedrock'?50:0)+(c.cu.has('mech')?25:0);
+  const five=50+(c.em==='bedrock'?25:0)+(c.cu.has('sword')?25:0);
+  const big=(c.em==='bedrock'&&c.lv>=2)?1.2:1, comboB=(c.em==='bedrock'&&c.lv>=3)?450:0;
+  const memo=new Map();
+  function sc(cn){let tot=0;for(let f=1;f<=6;f++)tot+=cn[f];if(!tot)return 0;const k=cn.join('');if(memo.has(k))return memo.get(k);
+    let best=-1;const z=[0,0,0,0,0,0,0];
+    const tryH=(rm,p)=>{for(let f=1;f<=6;f++)if(cn[f]<rm[f])return;const nn=cn.slice();for(let f=1;f<=6;f++)nn[f]-=rm[f];const r=sc(nn);if(r>=0&&p+r>best)best=p+r;};
+    const st=(a,b,p)=>{const rm=z.slice();for(let f=a;f<=b;f++)rm[f]=1;tryH(rm,p*big);};st(1,6,1500);st(1,5,500);st(2,6,750);
+    if(tot===6){let ok=true;for(let f=1;f<=6;f++)if(cn[f]!==0&&cn[f]!==2)ok=false;if(ok)best=Math.max(best,1000*big);}
+    for(let f=1;f<=6;f++)for(let k=3;k<=6;k++)if(cn[f]>=k){const rm=z.slice();rm[f]=k;tryH(rm,tri(f)*MULT[k]*(k>=4?big:1));}
+    if(cn[1]){const rm=z.slice();rm[1]=1;tryH(rm,one);}if(cn[5]){const rm=z.slice();rm[5]=1;tryH(rm,five);}
+    memo.set(k,best);return best;}
+  // 남긴 주사위의 가치: 득점(결산 배율 적용) + 영약 숫자 싱글 피해(eu개, 횟수 사용) + 비취 보너스.
+  const EL=elixOn?(c.lv>=3?4:3):0,W7=EL+1;
+  const fact=[1,1,2,6,24,120,720];const R={};
+  for(let n=1;n<=6;n++){const list=[];
+    const rec=(s,left,cn)=>{if(!left){let p=fact[n];for(let f=1;f<=6;f++){p/=fact[cn[f]];p*=q[f]**cn[f];}const bk={};
+        const sub=(f,cur)=>{if(f>6){let k=0;for(let i=1;i<=6;i++)k+=cur[i];if(!k)return;
+            const emB=cur[1]*em1+cur[5]*em5;
+            for(let eu=0;eu<=(elixOn?Math.min(EL,cur[elixOn]):0);eu++){const rest=cur.slice();if(eu)rest[elixOn]-=eu;const s0=sc(rest);if(s0<0)continue;
+              const v=s0*m+eu*ePer+emB;if(v<=0)continue;const kk=k+'|'+eu;if(!(kk in bk)||v>bk[kk])bk[kk]=v;}
+            return;}for(let x=0;x<=cn[f];x++){cur[f]=x;sub(f+1,cur);}cur[f]=0;};
+        sub(1,[0,0,0,0,0,0,0]);list.push({p,keeps:Object.entries(bk).map(([k,s])=>{const[a,b]=k.split('|');return[+a,s,+b];})});return;}
+      for(let f=s;f<=6;f++){cn[f]++;rec(f,left-1,cn);cn[f]--;}};
+    rec(1,n,[0,0,0,0,0,0,0]);R[n]=list;}
+  const buildV=TM=>{
+  const STEP=25,N=TM/STEP,RB=rb*m,CB=comboB*m;
+  // V[i][n*W7+e]: 지금 값 i*STEP, 남은 주사위 n, 남은 영약 횟수 e에서 계속 던질 때의 기대 최종값
+  const V=Array.from({length:N+1},()=>new Float64Array(7*W7));
+  for(let i=N;i>=0;i--){const t=i*STEP;for(let n=1;n<=6;n++)for(let el=0;el<=EL;el++){if(t>=TM){V[i][n*W7+el]=t;continue;}let ex=0;
+    for(const r of R[n]){let b=0;for(const[k,s,eu]of r.keeps){if(eu>el)continue;const e2=el-eu,left=n-k,ts=Math.min(t+s+RB,TM);let v;if(ts>=TM)v=ts;else if(!left){const tc=Math.min(ts+CB,TM);v=Math.max(ts,tc>=TM?tc:V[Math.round(tc/STEP)][6*W7+e2]);}else v=Math.max(ts,V[Math.round(ts/STEP)][left*W7+e2]);if(v>b)b=v;}ex+=r.p*b;}
+    V[i][n*W7+el]=ex;}}
+  return (t,n,e)=>{const i=Math.min(N,Math.max(0,Math.round(t/STEP)));e=e==null?EL:Math.max(0,Math.min(EL,e));return V[i][n*W7+e];};};
+  const bust={};for(let n=1;n<=6;n++){bust[n]=R[n].filter(r=>!r.keeps.some(x=>x[2]===0)).reduce((a,r)=>a+r.p,0);}
+  const out={ckey:key,key,buildV,views:new Map(),bust,R,comboB:comboB*m,rb:rb*m,m,P,EL,W7};dpCache.set(key,out);if(dpCache.size>60)dpCache.delete(dpCache.keys().next().value);return out;
+}
+function isSimple(c){
+  return ['none','mimi','alligator','francoise','jaeger','drez','ventris','blackbird','sierra'].includes(c.opp)&&c.sqBase.length===6&&c.sqBase.every(s=>s==='pale')&&(c.em==='fate'||c.em==='bedrock')&&[...c.cu].every(x=>['none','mech','sword','astrite','horn'].includes(x));
+}
+
+// ---------- 시뮬레이션 ----------
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+// 월계관 주사위: 영약의 휘장 효과가 남아 있으면 항상 영약 숫자가 나와서 무효 없이 남길 수 있다.
+// 그래서 마지막 1개로 아껴 두면 콤보가 확정된다. 계속 던질 때는 먼저 남기지 않는다.
+function laurelActive(S,c){return c.em==='elixir'&&c.elix&&!S.laurelOff&&(S.elixUsed||0)<(c.lv>=3?4:3)&&c.sq.includes('laurel');}
+function laurelSpent(S,keepIdx,c,ks){ // 계속 던질 거라면 이 남기기는 피해야 함 (월계관 없이 남길 수 있을 때만)
+  if(!laurelActive(S,c))return false;const li=c.sq.indexOf('laurel');
+  if(!keepIdx.includes(li))return false;
+  if(ks&&!ks.some(k=>!k.keep.some(x=>x.i===li)))return false;
+  const left=S.rolling.filter(Boolean).length-keepIdx.length;return left>0;}
+// 월계관을 아껴 둔 채 계속 던질 때의 기대 점수 (나머지는 하얀 주사위 기준 근사).
+// 다른 주사위가 무효여도 월계관(영약 숫자, +100)을 남기면 되므로 무효가 없다.
+const laurelMemo=new Map();
+function laurelV(D,t,n,el){
+  el=el==null?D.EL:el;t=Math.round(t/25)*25;const key=D.key+'|'+t+'|'+n+'|'+el;if(laurelMemo.has(key))return laurelMemo.get(key);
+  const cb=D.comboB||0,rb=D.rb||0,LV=100*D.m+(D.P.elixOn?D.P.ePer:0),after=(t2,m,e2)=>m===0?Math.max(t2,D.at(t2+cb,6,e2)):Math.max(t2,D.at(t2,m,e2));
+  let v;
+  if(el<=0)v=Math.max(t,D.at(t,n,0)); // 영약 횟수가 없으면 월계관도 보통 주사위처럼 본다(근사)
+  else if(n<=1)v=after(t+rb+LV,0,el-1);
+  else{const m=n-1;let e=0;
+    for(const r of D.R[m]){let best=after(t+rb+LV,m,el-1); // 월계관만 남기기
+      for(const[k,s,eu]of r.keeps){if(eu>el-1)continue;const t2=t+rb+s,left=m-k;const w=Math.max(t2,laurelV(D,t2,left+1,el-eu));if(w>best)best=w;}
+      e+=r.p*best;}
+    v=e;}
+  if(laurelMemo.size>200000)laurelMemo.clear();
+  laurelMemo.set(key,v);return v;
+}
+function elLeft(N,c,D){return D.EL?Math.max(0,D.EL-(N.elixUsed||0)):0;}
+function contEst(N,c,D){ // 휴리스틱 계속값 (덱 기준 근사표)
+  const n=N.rolling.filter(Boolean).length,el=elLeft(N,c,D);
+  const li=c.sq.indexOf('laurel');const t=N.t*D.m;
+  if(li>=0&&N.rolling[li]&&laurelActive(N,c))return capV(laurelV(D,t,Math.min(6,n),el)+(N.safe||0),c,N);
+  return capV(Math.max(t,D.at(t,Math.min(6,n),el))+(N.safe||0),c,N);
+}
+// ---------- 다음 굴림 무효 확률 ----------
+const bustCache=new Map();
+function bustProbN(N,c,D){
+  const idx=N.rolling.map((v,i)=>v?i:-1).filter(i=>i>=0);
+  const types=idx.map(i=>c.sq[i]);
+  const plainOpp=!['vincent','wanderer','mamawedge','shrewd'].includes(c.opp);
+  if(plainOpp&&idx.length<=6&&types.every(t=>t==='pale')&&!(c.em==='everlight'&&c.marks>=3)&&!(c.em==='elixir'&&c.elix)&&!(c.em==='resound'||c.em==='ensemble'))return D.bust[idx.length];
+  const pv=types.some(t=>t==='amber'||t==='vermilion')?idx.map(i=>N.prev[i]).join(''):'';
+  const key=[types.slice().sort().join(','),c.opp,c.em,c.lv,c.elix,c.marks,N.once.startrace?1:0,N.once.amber?1:0,N.laurelOff?1:0,pv,(N.rollIdx===0?0:1)].join('|');
+  if(bustCache.has(key))return bustCache.get(key);
+  const rng=mulberry(99);let b=0;const M=300;
+  for(let j=0;j<M;j++){const S={...N,once:{...N.once},rollIdx:(N.rollIdx||0)+1};const f=rollDice(idx,S,c,rng,true);if(!allKeeps(S,f,c).length)b++;}
+  const p=b/M;bustCache.set(key,p);return p;
+}
+// ---------- 여러 턴 승리 확률표 (하얀 주사위 기준 근사) ----------
+// dl: 다음 턴으로 넘어갈 때의 할인율. 1이면 「K턴 안 승리 확률」, 1보다 작으면 빨리 이길수록 높게 친다.
+// 칸 크기 100점 고정. inner(k,h)(남은 HP h칸, k턴)는 한 번 계산하면 같은 덱·배율에서 HP가 달라도 재사용한다.
+let winCache=new Map();
+function winCore(D,dl){
+  const key=(D.ckey||D.key)+'|'+dl+'|'+(window.WIN_G||100);if(winCache.has(key))return winCache.get(key);
+  const R=D.R,comboB=D.comboB,rb=D.rb||0,EL=D.EL||0,W7=EL+1,G=window.WIN_G||100;
+  const Wm=new Map(),Qm=new Map();
+  const Wf=(k,h)=>{if(h<=0)return 1;if(k<=0)return 0;const kk=k*1000+h;let v=Wm.get(kk);if(v==null){v=inner(k,h)[0][6*W7+EL];Wm.set(kk,v);}return v;};
+  const inner=(k,h)=>{const kk=k*1000+h;if(Qm.has(kk))return Qm.get(kk);
+    const Wp=new Float64Array(h+1);for(let x=0;x<=h;x++)Wp[x]=dl*Wf(k-1,x);
+    const Q=Array.from({length:h+1},()=>new Float64Array(7*W7));
+    for(let ti=h;ti>=0;ti--)for(let n=1;n<=6;n++)for(let el=0;el<=EL;el++){
+      if(ti>=h){Q[ti][n*W7+el]=1;continue;}
+      let e=0;
+      for(const r of R[n]){
+        let b=-1;
+        for(const[kk2,s,eu]of r.keeps){if(eu>el)continue;const left=n-kk2,e2=el-eu;
+          const t1=Math.min(h,ti+Math.max(1,Math.round((s+rb)/G)));let v;
+          if(t1>=h)v=1;else if(!left){const t2=Math.min(h,ti+Math.max(1,Math.round((s+rb+comboB)/G)));v=Math.max(Wp[h-t1],t2>=h?1:Q[t2][6*W7+e2]);}
+          else v=Math.max(Wp[h-t1],Q[t1][left*W7+e2]);if(v>b)b=v;}
+        e+=r.p*(b<0?Wp[h]:b);}
+      Q[ti][n*W7+el]=e;}
+    Qm.set(kk,Q);return Q;};
+  const out={G,EL,W7,Wf,inner,dl};winCache.set(key,out);if(winCache.size>40)winCache.delete(winCache.keys().next().value);return out;
+}
+function winTables(D,hpT,K,dl){dl=dl==null?1:dl;const C=winCore(D,dl);const H=Math.max(1,Math.ceil(hpT/C.G));return{...C,H,K,QK:C.inner(K,H)};}
+function winPolicy(Wt,D){
+  const {G,H,QK,K,dl,EL,W7,Wf}=Wt;const m=D?D.m:1;
+  const di=v=>Math.max(0,Math.min(H,Math.round(v/G)));
+  return{type:'win',
+    ws:v=>{const i=di(v);return i>=H?1:dl*Wf(K-1,H-i);},   // 이번 턴 v 피해로 끝낼 때의 가치
+    wc:N=>{const i=di(N.t*m+(N.safe||0));const n=Math.min(6,N.rolling.filter(Boolean).length);const el=EL?Math.max(0,EL-(N.elixUsed||0)):0;return i>=H?1:QK[i][n*W7+el];}};
+}
+
+// ---------- 시뮬레이션 ----------
+// 승리 판정은 상대에게 실제로 들어가는 피해로만. 못 쓰러뜨리는 결산은 승리표 반올림으로 「승리」 칸에 들어가지 않게 한 칸 아래로 묶는다.
+function clampWin(sv,N,c){if(!(c.hp>0))return sv;const G=window.WIN_G||100,lim=(Math.ceil(c.hp/G)-.5)*G-1;if(sv<=lim)return sv;return oppDamage(N,c).dmg>=c.hp?sv:lim;}
+function rollout(S,c,D,rng,pol){
+  for(let step=0;step<40;step++){
+    const idx=S.rolling.map((v,i)=>v?i:-1).filter(i=>i>=0);
+    const faces=rollDice(idx,S,c,rng,false);
+    S={...S,once:{...S.once}};onRoll(S,faces,c,rng);
+    S.prev=S.prev.slice();faces.forEach(([i,f])=>S.prev[i]=f);
+    const ks=allKeeps(S,faces,c);
+    if(!ks.length){if(c.opp==='silent'&&c.turn%2===0&&!S.once.silentRe){S.once.silentRe=1;S.rollIdx--;continue;}return{v:bustValue(S,c),bust:1};}
+    let best=null;
+    for(const k of ks){
+      const N=applyKeep(S,k.r,k.keep.map(x=>x.i),c);const sv=clampWin(stopValue(N,c),N,c);
+      const winNow=c.hp>0&&sv>=c.hp;
+      let a,b;const spent=laurelSpent(S,k.keep.map(x=>x.i),c,ks);
+      if(pol.type==='win'){a=pol.ws(sv);b=(winNow||spent)?-1:pol.wc(N);}
+      else{a=sv;b=(winNow||spent)?-1:contEst(N,c,D);if(pol.type==='safe'&&b>=0&&bustProbN(N,c,D)>pol.thr)b=-1;}
+      const v=Math.max(a,b);if(!best||v>best.v)best={v,N,sv,a,b};}
+    if(best.a>=best.b)return{v:best.sv,bust:0};
+    S=best.N;
+  }
+  return{v:clampWin(stopValue(S,c),S,c),bust:0};
+}
+
+function hpTotal(c){const o=OPP[c.opp];let h=c.hp;if(o&&o.ph&&c.hp>0)for(let i=c.ph;i<o.ph.length;i++)h+=o.ph[i];return h;}
+// 추천: 앞으로 3턴까지 보되, 다음 턴으로 넘어갈 때마다 ×DELAY로 깎아 「빨리 이길수록 좋다」로 고른다.
+// (실측 덱 시뮬레이션에서 2턴 안 승리와 3턴 안 승리의 균형이 가장 좋았던 값) 화면에는 KU턴(2턴째까지) 안 승리 확률을 보여 준다.
+const DELAY=.85;
+function planK(c){const t=c.turn||1;return{K:3,KU:Math.max(1,3-t)};} // 항상 3턴 앞까지 본다 (3턴째 이후에도 무리한 올인 방지)
+// 불야 휘장 임무: 이 선택으로 다음 임무를 끝내면 그 보상을 「이번 턴 피해」로 환산해 더한다.
+// 즉시 피해(깜박이는 등불 150, 표식2 300/360)는 그대로, 미래 이득(다음 턴 +150/180, Lv3 결산당 +50, 표식3·4 싱글 2)은 할인해서 반영.
+function evMission(S1,N,k,c,D0){
+  const z={cont:0,cnow:0,stop:0,now:0};
+  if(c.em!=='everlight')return z;
+  const m=Math.max(0,Math.min(4,c.marks||0));if(m>=4)return z;
+  const nKeep=k.keep.length,nRoll=S1.rolling.filter(Boolean).length,combo=nKeep>0&&nKeep===nRoll;
+  let kinds=0;for(let f=1;f<=6;f++)if((N.nums||0)&(1<<f))kinds++;
+  const okCont=m===0?nKeep>=3:m===2?combo:m===3?(combo&&nRoll===1):false;
+  const okStop=(m===0&&nKeep>=3)||(m===1&&kinds>=3); // 3·4번(콤보)은 결산하면 콤보가 아니라 완료 안 됨
+  const nm=m+1,lv=c.lv||1;
+  const now=(c.cu.has('lamp')?150:0)+(nm===2?(lv>=2?360:300):0);
+  const fut=(nm===1?(lv>=2?180:150)*.7:0)+(lv>=3?50:0)+(nm===3?60:nm===4?150:0);
+  const val=now+fut;
+  // 4번 임무(1개 남았을 때 던져서 콤보): 남기고 나서 1개만 다시 던지는 선택은, 그 1개가 득점하면 임무 완료.
+  // 다시 던질 때 그 주사위가 득점할 확률(1-무효 확률)만큼 보상을 기대값으로 더한다.
+  let chance=0;
+  if(m===3&&!combo&&N.rolling&&N.rolling.filter(Boolean).length===1&&D0)chance=val*(1-bustProbN(N,c,D0));
+  if(!okCont&&!okStop&&!chance)return z;
+  return{cont:okCont?val:chance,cnow:okCont?now:0,stop:okStop?val:0,now:okStop?now:0};
+}
+function* evalIter(ks,S1,c,D,mode,K,KU){KU=KU||K;
+  const rows=[];const simple=isSimple(c);
+  let pol={type:mode,thr:(+$('thr').value||20)/100},polU=null;
+  if(mode==='win'){pol=winPolicy(winTables(D,c.hp,K,DELAY),D);polU=winPolicy(winTables(D,c.hp,KU,1),D);}
+  // 랭크전 HP 단계: 지금 단계 HP를 넘는 피해는 다음 단계로 이어지지 않는다. 미래 이득(임무 보상 등)은 다음 단계에도 유효.
+  const ph=c.hpPh>0&&c.hpPh<c.hp?c.hpPh:0;
+  const dv=(v,now,fut)=>{let x=v+now;if(ph)x=Math.min(x,ph);return x+fut;};
+  const nSim=Math.max(150,Math.min(600,Math.floor(9000/ks.length)));
+  for(const k of ks){
+    const N=applyKeep(S1,k.r,k.keep.map(x=>x.i),c);
+    let sv=stopValue(N,c);
+    const evm=evMission(S1,N,k,c,D);
+    // 승리 판정은 상대에게 실제로 들어가는 피해로만 한다. (stopValue에는 내 HP 회복 가치도 섞여 있어서, 회복만으로 「승리」가 되면 안 됨)
+    const win=c.hp>0&&oppDamage(N,c).dmg+evm.now>=c.hp;
+    // 승리표는 100점 단위로 반올림하므로, 못 쓰러뜨리는 결산이 반올림으로 「승리」 칸에 들어가지 않게 한 칸 아래로 묶는다
+    if(c.hp>0&&!win){const G=window.WIN_G||100;sv=Math.min(sv,(Math.ceil(c.hp/G)-.5)*G-1);}
+    const bp=win?0:bustProbN(N,c,D);
+    let a,b=-1,aU,bU=-1,err=0,turnBust=0,winNow=0;
+    const sfut=evm.stop-evm.now;const sv2=dv(sv,evm.now,sfut);
+    if(mode==='win'){a=pol.ws(sv2);aU=polU.ws(sv2);}else a=aU=sv2;
+    if(!win&&!(mode==='safe'&&bp>pol.thr)&&!laurelSpent(S1,k.keep.map(x=>x.i),c,ks)){
+      if(mode==='ev'&&simple)b=bU=contEst(N,c,D)+evm.cont;
+      else{let s=0,s2=0,su=0,bb=0,ww=0;
+        for(let j=0;j<nSim;j++){const r=rollout(N,c,D,mulberry(1234+j*7919),pol);const rv=dv(r.v,evm.cnow||0,evm.cont-(evm.cnow||0));const v=mode==='win'?pol.ws(rv):rv;s+=v;s2+=v*v;su+=mode==='win'?polU.ws(rv):rv;bb+=r.bust;if(c.hp>0&&r.v>=c.hp)ww++;}
+        b=s/nSim;bU=su/nSim;err=1.96*Math.sqrt(Math.max(0,s2/nSim-b*b)/nSim);turnBust=bb/nSim;winNow=ww/nSim;}
+    }
+    const cont=b>a;
+    rows.push({k,N,sv,a,b,aU,bU,err,win,bp,cont,turnBust:cont?turnBust:0,winNow:cont?winNow:(win?1:0),wn:winNow,best:Math.max(a,b),bestU:cont?bU:aU});
+    yield rows.length/ks.length;
+  }
+  rows.sort((x,y)=>y.best-x.best||(!x.cont&&!y.cont?y.sv-x.sv:0)||x.k.keep.length-y.k.keep.length);
+  return rows;
+}
+function evaluate(ks,S1,c,D,mode,K,KU){const it=evalIter(ks,S1,c,D,mode,K,KU);let r;while(!(r=it.next()).done);return r.value;}
+// 화면이 멈추지 않게 조금씩 나눠 계산 (계산 중 표시가 움직이고 진행률이 보임)
+function evaluateAsync(ks,S1,c,D,mode,K,KU,onProg){return new Promise(res=>{const it=evalIter(ks,S1,c,D,mode,K,KU);
+  const step=()=>{const t0=performance.now();let r;while(performance.now()-t0<28){r=it.next();if(r.done)return res(r.value);if(onProg)onProg(r.value);}setTimeout(step,0);};
+  requestAnimationFrame(()=>setTimeout(step,0));});}
+function pc(x){return (x*100).toFixed(1)+'%'}
+function hn(h){return({one:'싱글 1',five:'싱글 5',s2:'싱글 2',elix:'영약 숫자 싱글',s0:'싱글(0점)',pair:'페어',kind:({3:'트리플',4:'쿼드',5:'퀸트',6:'식스'})[h.n],st:`스트레이트(${h.n}개)`,'3p':'쓰리 페어'})[h.k]+(h.d?` [${h.d.map(x=>x.f).join('')}]`:'');}
+
+// ======================= 아이콘 =======================
+const DID={pale:1,laurel:2,emerald1:3,cosmic:4,lapis1:5,emerald2:6,indigo:7,lapis2:8,goldvein:9,obsidian:10,gunmetal1:11,ebony:12,gunmetal2:13,startrace:14,amethyst1:15,rosesalt1:16,amethyst2:17,rosesalt2:18,magma:19,opaline1:20,sardonyx1:21,limestone1:22,opaline2:23,sardonyx2:24,limestone2:25,gold:26,diamond1:27,diamond2:28,topaz1:29,topaz2:30,pebble1:31,pebble2:32,turquoise:33,mint:34,amber:35,vermilion:36,smoky:37,forest:38,lead:39,plum:40};
+const CID={mech:1,sword:2,bike:3,clock:4,brass:5,scarlet:6,essence:7,prism:8,matrix:9,fuel:10,rhythm:11,hand:12,lucent:13,amberc:14,charge:15,cookware:16,knife:17,floatie:18,recorder:19,sail:20,candy:21,phone:22,stereo:23,camera:24,scout:25,oven:26,bubble:27,astrite:28,world:29,horn:30,stasis:31,shimmer:32,pearl:33,rift:34,lamp:35};
+const EID={fate:1,bedrock:2,elixir:3,resound:4,ensemble:5,flare:6,everlight:7};
+const NID={alligator:'b-1001',bridget:'b-1002',ambrose:'b-1003',brandon:'b-1004',joyce:'b-1005',soiree:'b-1006',manfred:'b-1007',mimi:'h-103',sevigny:'h-104',wyatt:'h-105',mayi:'h-107',dylan:'h-109',mamawedge:'h-110',ventris:'h-112',jessica:'h-114',drez:'h-115',vincent:'h-113',rocky:'h-116',jaeger:'h-102',gribbin:'h-129',papawedge:'h-108',honest:'h-111',shiv:'h-130',mechanic:'h-100',wanderer:'h-117',francoise:'h-118',backblade:'h-119',blackbird:'h-120',sawtooth:'h-101',hunter:'h-121',r8dio:'h-122',grayfoot:'h-123',earnest:'h-124',mel:'h-106',freya:'h-125',lively:'h-126',sierra:'h-127',silent:'h-128',shrewd:'h-131',giovanna:'h-132',bellac:'h-133',mielle:'h-134',tasia:'h-135'};
+// 정렬: 등급(레전더리 → 스페셜 → 레어 → 커먼) → 이름(가나다)
+const RANK_R={'전설':0,'특수':1,'희귀':2,'일반':3};
+const byName=(a,b)=>a.t.localeCompare(b.t,'ko');
+const byRarName=rOf=>(a,b)=>((RANK_R[rOf(a.k)]??9)-(RANK_R[rOf(b.k)]??9))||byName(a,b);
+// 장착한 것(슬롯 순서) → 맨 위 「장착 중」, 나머지는 게임 순서
+function withEquipped(items,equippedKeys,cmp){
+  const eq=[];for(const k of equippedKeys){if(eq.includes(k))continue;const it=items.find(x=>x.k===k);if(it)eq.push(k);}
+  const top=eq.map(k=>items.find(x=>x.k===k));
+  const rest=items.filter(x=>!eq.includes(x.k)).sort(cmp);
+  return top.length?[{title:'장착 중',items:top},{title:'전체',items:rest}]:[{items:rest}];
+}
+const icD=id=>`icons/d-${80893000+DID[id]}.webp`;
+const icC=id=>`icons/c-${80895000+CID[id]}.webp`;
+const icE=(id,lv)=>`icons/e-${EID[id]}-${id!=='fate'&&lv>=3?3:1}.webp`;
+const icN=id=>NID[id]?`icons/${NID[id]}.webp`:'';
+const icF=f=>`icons/n-${f}.webp`;
+const esc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+const shortName=n=>n.replace(' 주사위','');
+// 공식 설명문 꾸미기: 숫자는 금색, 「용어」는 흰색 굵게
+function fmtDesc(t){
+  return String(t||'').split('\n').filter(x=>x.trim()).map(line=>{
+    let h=esc(line).replace(/(\d+(?:\.\d+)?)(%|pt|개|회|턴)?/g,'<b class="n">$1$2</b>').replace(/「([^」]*)」/g,'<b class="kw">$1</b>');
+    return `<p>${h}</p>`;}).join('');
+}
+// 휘장: Lv1 문장 + 레벨업 때 추가·변경된 줄만
+function emDesc(id){
+  const Ls=(OFF.em[id]||[]);if(id==='fate')return '<p>특성 없음</p>';
+  const norm=l=>l.trim().replace(/[.。]$/,'');
+  const strip=h=>h.replace(/^<p>|<\/p>$/g,'');
+  let h='',prev=new Set();
+  Ls.forEach((t,i)=>{const lines=t.split(String.fromCharCode(10)).map(norm).filter(Boolean);
+    lines.forEach(l=>{if(!prev.has(l))h+=`<p>${i?`<span class="lvh">Lv${i+1}</span>`:''}${strip(fmtDesc(l))}</p>`;});
+    prev=new Set(lines);});
+  if(id==='resound')h+='<p class="sc">「페어」 점수: 1-1 <b>350</b> · 2-2 <b>100</b> · 3-3 <b>120</b> · 4-4 <b>150</b> · 5-5 <b>200</b> · 6-6 <b>250</b><br>「트리플」도 득점 조합으로 인정되지 않음</p>';
+  if(id==='ensemble')h+='<p class="sc">「스트레이트」 점수: 3개 <b>600</b> · 4개 <b>750</b> · 5개 <b>900</b> · 6개 <b>1250</b><br>「트리플」도 득점 조합으로 인정되지 않음</p>';
+  return h;
+}
+// 상대 이름: 「별명」과 이름 분리
+function oppName(id){const o=OPP[id];let s=o.ko.replace(/^\[랭크(\d)\] /,'');const rank=(o.ko.match(/^\[랭크(\d)\]/)||[])[1];
+  const m=s.match(/^「([^」]+)」\s*(.*)$/);if(m&&!m[2])return{rank,nick:'',name:m[1]};return{rank,nick:m?m[1]:'',name:m?m[2]:s};}
+
+// ======================= 공통 =======================
+function save(){localStorage.setItem(LS,JSON.stringify(L));}
+
+// ======================= 애니메이션 =======================
+const RM=false; // 사이트 주인 요청: OS 움직임 줄이기 설정과 상관없이 애니메이션 사용
+function fx(el,cls){if(!el||RM)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);const done=()=>el.classList.remove(cls);el.addEventListener('animationend',done,{once:true});setTimeout(done,1200);}
+function tweenNum(el,to,fmt,dur){
+  if(!el)return;fmt=fmt||(v=>Math.round(v).toLocaleString());
+  const from=el._v==null?to:el._v;el._v=to;cancelAnimationFrame(el._raf);
+  if(RM||from===to||!isFinite(from)||!isFinite(to)){el.textContent=fmt(to);return;}
+  fx(el,to>from?'nup':'ndown');
+  const t0=performance.now(),d=dur||420;
+  const step=now=>{const k=Math.min(1,(now-t0)/d),e=1-Math.pow(1-k,3);el.textContent=fmt(from+(to-from)*e);if(k<1)el._raf=requestAnimationFrame(step);};
+  el._raf=requestAnimationFrame(step);
+}
+function floatText(anchor,text,cls){
+  if(!anchor||RM)return;const r=anchor.getBoundingClientRect();const s=document.createElement('div');
+  s.className='floattx '+(cls||'');s.textContent=text;s.style.left=(r.left+r.width/2)+'px';s.style.top=(r.top+window.scrollY+4)+'px';
+  document.body.appendChild(s);setTimeout(()=>s.remove(),1100);
+}
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),1800);}
+// 브라우저 확인창 대신 쓰는 확인 모달. 결과는 Promise<boolean>
+function ask(msg,ok,danger){return new Promise(res=>{const m=$('askModal');$('askMsg').textContent=msg;const y=$('askOk'),n=$('askNo');y.textContent=ok||'확인';y.className='cta'+(danger?' danger':'');
+  const done=v=>{y.onclick=n.onclick=null;m.onclick=null;closeModal('askModal');res(v);};
+  y.onclick=()=>done(true);n.onclick=()=>done(false);m.onclick=e=>{if(e.target===m)done(false);};openModal('askModal');});}
+function openModal(id){const m=$(id);$('toast').classList.remove('show');clearTimeout(m._ct);m.classList.remove('closing');m.classList.add('open');}
+function closeModal(id){const m=$(id);if(!m.classList.contains('open'))return;if(RM){m.classList.remove('open');return;}m.classList.add('closing');clearTimeout(m._ct);m._ct=setTimeout(()=>m.classList.remove('open','closing'),170);}
+document.querySelectorAll('.modal').forEach(m=>{m.addEventListener('click',e=>{if(e.target===m||e.target.closest('[data-close]'))closeModal(m.id);});});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')document.querySelectorAll('.modal.open').forEach(m=>m.classList.remove('open'));
+  if(document.activeElement&&/INPUT|SELECT/.test(document.activeElement.tagName))return;
+  if(/^[1-6]$/.test(e.key))enterFace(+e.key);
+  if(e.key==='Backspace')undoFace();
+});
+const rollingIdx=()=>T.rolling.map((v,i)=>v?i:-1).filter(i=>i>=0);
+
+// ======================= 덱 =======================
+function renderDeck(){
+  $('deck').innerHTML=L.sq.map((id,i)=>{const s=SQM[id];return `<button class="tile rar-${RL[s.r]}" data-slot="${i}" title="${esc(OFF.dice[id]||s.d)}"><img src="${icD(id)}" alt=""><div class="nm">${esc(shortName(s.ko))}</div></button>`;}).join('');
+  {const p=renderDeck._p;if(p)$('deck').querySelectorAll('[data-slot]').forEach((b,i)=>{if(p[i]!==L.sq[i])fx(b,'pop');});renderDeck._p=L.sq.slice();}
+  $('deck').querySelectorAll('[data-slot]').forEach(b=>b.onclick=()=>pickDie(+b.dataset.slot));
+  const e=EMM[L.em];
+  let g=`<div class="tile emb rar-레전더리"><button data-emb style="display:flex;gap:10px;align-items:center;flex:1;min-width:0;text-align:left"><img src="${icE(L.em,L.lv)}" alt=""><div style="min-width:0"><div class="nm">${esc(e.ko)}</div></div></button>`;
+  if(L.em!=='fate')g+=`<div class="lv" style="flex-direction:column">${[1,2,3].map(n=>`<button data-lv="${n}" class="${L.lv===n?'on':''}">Lv${n}</button>`).join('')}</div>`;
+  g+=`</div>`;
+  g+=L.cu.map((id,i)=>{if(id==='none')return `<button class="tile empty" data-cu="${i}"><div class="plus">＋</div><div class="nm">소장품</div></button>`;
+    const c=CUM[id];return `<button class="tile rar-${RL[c.r]}" data-cu="${i}" title="${esc(OFF.cu[id]||c.d)}"><img src="${icC(id)}" alt=""><div class="nm">${esc(c.ko)}</div></button>`;}).join('');
+  $('gear').innerHTML=g;
+  $('gear').querySelector('[data-emb]').onclick=pickEmblem;
+  $('gear').querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{L.lv=+b.dataset.lv;save();renderAll();});
+  $('gear').querySelectorAll('[data-cu]').forEach(b=>b.onclick=()=>pickCurio(+b.dataset.cu));
+}
+function srcHtml(a){if(!a||!a.length)return'';return`<div class="fsrc">${a.map(s=>`<div class="sl"><i></i>${esc(s)}</div>`).join('')}</div>`;}
+function pickerGrid(title,sections,onPick,filters,note,preview){
+  $('pkTitle').textContent=title;
+  $('picker').classList.toggle('tallfoot',preview==='tall');
+  let active='all';
+  const all=sections.flatMap(s=>s.items);
+  let cur=(all.find(it=>it.sel)||{}).k;
+  const inline=html=>String(html||'').replace(/<\/p>\s*<p>/g,' ').replace(/<\/?p>/g,'');
+  const card=it=>`<button class="card ${it.cls||''} ${it.sel?'sel':''} ${it.dis?'dis':''} ${preview?'uni':''} ${preview&&it.k===cur?'focus':''}" data-k="${it.k}">${it.img?`<img src="${it.img}" alt="">`:''}<div class="body">${it.nick?`<div class="nick">${esc(it.nick)}</div>`:''}<div class="t">${esc(it.t)}</div>${it.meta?`<div class="meta">${it.meta}</div>`:''}</div></button>`;
+  const foot=()=>{
+    const f=$('pkFoot');if(!preview){f.style.display='none';return;}
+    const it=all.find(x=>x.k===cur);f.style.display='';
+    if(!it){f.innerHTML='<div class="hint" style="margin:0">카드를 누르면 전체 효과가 여기에 나와요. 두 번 누르면 바로 장착합니다.</div>';return;}
+    f.innerHTML=`<div class="fhead">${it.img?`<img src="${it.img}" alt="">`:'<span class="noimg"></span>'}<div style="min-width:0;flex:1"><div class="t">${esc(it.t)}</div>${it.meta?`<div class="meta">${it.meta}</div>`:''}</div>
+      <button class="fbtn" id="pkOk" ${it.dis||it.sel?'disabled':''}>${it.sel?'장착 중':it.dis?'장착 불가':'장착'}</button></div>
+      ${it.html||it.src?`<div class="desc fdesc">${it.html||''}${srcHtml(it.src)}</div>`:''}`;
+    const ok=$('pkOk');if(ok&&!it.dis&&!it.sel)ok.onclick=()=>{onPick(it.k);closeModal('picker');};
+  };
+  const draw=()=>{
+    let h='';
+    if(note)h+=`<div class="pknote">${note}</div>`;
+    if(filters)h+=`<div class="filters">${filters.map(([k,t])=>`<button data-f="${k}" class="${k===active?'on':''}">${t}</button>`).join('')}</div>`;
+    for(const s of sections){
+      const items=s.items.filter(it=>active==='all'||it.f===active);if(!items.length)continue;
+      if(s.title)h+=`<div class="sec">${s.title}</div>`;
+      h+=`<div class="grid ${s.gcls||''} ${preview?'uniform':''}">${items.map(card).join('')}</div>`;
+    }
+    $('pkBody').innerHTML=h;
+    $('pkBody').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{active=b.dataset.f;draw();});
+    $('pkBody').querySelectorAll('[data-k]').forEach(b=>{
+      const it=all.find(x=>x.k===b.dataset.k);
+      if(!preview){b.onclick=()=>{onPick(it.k);closeModal('picker');};return;}
+      b.onclick=()=>{cur=it.k;$('pkBody').querySelectorAll('.card.focus').forEach(x=>x.classList.remove('focus'));b.classList.add('focus');foot();};
+      b.ondblclick=()=>{if(!it.dis&&!it.sel){onPick(it.k);closeModal('picker');}};
+    });
+    foot();
+  };
+  draw();openModal('picker');$('pkBody').scrollTop=0;
+}
+const RF=[['all','전체'],['전설','레전더리'],['특수','스페셜'],['희귀','레어'],['일반','커먼']];
+function pickDie(slot){
+  const legOther=L.sq.some((x,i)=>i!==slot&&SQM[x].r==='전설');
+  const used=id=>L.sq.filter((x,i)=>i!==slot&&x===id).length;
+  const items=SQ.map(s=>{const u=used(s.id),mx=MAXC[s.id]||1,full=u>=mx,legBlock=s.r==='전설'&&legOther;
+    return{k:s.id,t:shortName(s.ko),src:OFF.src.dice[s.id],html:fmtDesc(OFF.dice[s.id]||s.d),
+      meta:`<span class="badge r-${RL[s.r]}">${RL[s.r]}</span><span class="badge">최대 ${mx}개</span>`,
+      img:icD(s.id),f:s.r,cls:'rar-'+RL[s.r],sel:L.sq[slot]===s.id,dis:legBlock||full,why:legBlock?'레전더리 1개 제한':`최대 ${mx}개`};});
+  pickerGrid(`주사위 ${slot+1}`,withEquipped(items,L.sq,byRarName(k=>SQM[k].r)),k=>{L.sq[slot]=k;save();resetTurn(true);renderAll();},RF,
+    '',true);
+}
+function pickCurio(slot){
+  const taken=id=>L.cu.some((x,i)=>i!==slot&&x===id);
+  const items=[{k:'none',t:'비우기',html:'<p>이 칸을 비웁니다</p>',f:'',cls:'center',sel:L.cu[slot]==='none'}].concat(CU.filter(c=>c.id!=='none').map(c=>({k:c.id,t:c.ko,src:OFF.src.cu[c.id],html:fmtDesc(OFF.cu[c.id]||c.d),
+    meta:`<span class="badge r-${RL[c.r]}">${RL[c.r]}</span>`,
+    img:icC(c.id),f:c.r,cls:'rar-'+RL[c.r],sel:L.cu[slot]===c.id,dis:taken(c.id),why:'이미 장착'})));
+  const secs=withEquipped(items.filter(x=>x.k!=='none'),L.cu.filter(x=>x!=='none'),byRarName(k=>CUM[k].r));secs[secs.length-1].items.unshift(items[0]);
+  pickerGrid(`소장품 ${slot+1}`,secs,k=>{L.cu[slot]=k;save();renderAll();},[['all','전체'],['특수','스페셜'],['희귀','레어']],'',true);
+}
+function pickEmblem(){
+  const items=EM.map(e=>({k:e.id,t:e.ko,src:OFF.src.em[e.id],html:emDesc(e.id),img:icE(e.id,3),sel:L.em===e.id}));
+  pickerGrid('휘장',withEquipped(items,[L.em],byName),k=>{L.em=k;if(k==='fate')L.lv=1;save();renderAll();},null,'','tall');
+}
+
+// ======================= 상대 =======================
+function renderOpp(){
+  const o=OPP[OPP_ID];
+  const on=OPP_ID!=='none'?oppName(OPP_ID):null,env=OFF.opp[OPP_ID];
+  $('oppBox').innerHTML=`<button class="face" id="oppFace">${OPP_ID==='none'?'<div style="font-size:26px;line-height:64px;color:var(--sub)">＋</div>':`<img src="${icN(OPP_ID)}" alt="">`}</button>
+   <button class="info" id="oppInfo" style="text-align:left">${on?`<div class="nick">${on.rank?`랭크 ${on.rank}`:''}${on.rank&&on.nick?' · ':''}${esc(on.nick)}</div><div class="nm">${esc(on.name)}</div>`:'<div class="nm">상대 선택</div>'}
+   <div class="desc">${OPP_ID==='none'?'<p>눌러서 고르기</p>':`${env&&env[0]?`<span class="badge" style="margin-right:4px">${esc(env[0])}</span>`:''}${(()=>{const od=OPPD[OPP_ID];if(!od)return `<p>${esc(o.d)}</p>`;const tg=od[0]?`<span class="badge" style="margin-right:4px">${od[0]==='양쪽'?'양쪽 모두 적용':od[0]==='나만'?'나에게만 적용':'상대에게만 적용'}</span>`:'';return tg+od[1].map(x=>`<p>${esc(x)}</p>`).join('');})()}`}${o.ns&&!o.ns.startsWith('⚠')&&/반영 안 됨|미반영/.test(o.ns)?`<p style="color:var(--stop)">⚠ ${esc(o.ns)}</p>`:''}</div></button>`;
+  if(renderOpp._p!==undefined&&renderOpp._p!==OPP_ID)fx($('oppBox'),'pop');renderOpp._p=OPP_ID;
+  $('oppFace').onclick=$('oppInfo').onclick=pickOpp;
+  renderMatchSq();
+  if(!o.ph&&o.h){const d=$('diff').value;$('oppCtl').insertAdjacentHTML('afterbegin',`<div class="seg" id="dfSeg" style="margin-top:12px"><button data-v="0" class="${d==='0'?'on':''}">쉬움 <small style="opacity:.7">HP ${o.e}</small></button><button data-v="1" class="${d==='1'?'on':''}">어려움 <small style="opacity:.7">HP ${o.h}</small></button></div>`);
+    $('dfSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('diff').value=b.dataset.v;localStorage.setItem('wuwaDiceDiff',b.dataset.v);$('oppHp').value=oppMaxHp();resetTurn(true);renderAll();});}
+  if(!(+$('oppHp').value>0)&&$('oppHp').value!=='0')$('oppHp').value=oppMaxHp()||'';
+  const mx=oppMaxHp();$('oppHp').placeholder=mx?String(mx):'-';
+}
+function pickOpp(){
+  const it=id=>{const n=oppName(id);return{k:id,t:n.name,nick:(n.rank?`랭크 ${n.rank}`:'')+(n.rank&&n.nick?' · ':'')+n.nick,img:icN(id),cls:'opp',sel:OPP_ID===id};};
+  const all=OPPL.filter(x=>x[0]!=='none').map(x=>it(x[0]));
+  pickerGrid('상대',withEquipped(all,OPP_ID!=='none'?[OPP_ID]:[],byName).map(s=>({...s,title:s.title==='장착 중'?'선택 중':s.title==='전체'?'전체':s.title,gcls:'compact'})),k=>{
+    OPP_ID=k;localStorage.setItem('wuwaDiceOpp',k);archiveMatch();MSQ=null;saveMSQ();$('marks').value=0;$('heat').value=0;$('turnNo').value=1;localStorage.setItem('wuwaDiceMarks',0);EVB=0;FLAGS.sailUsed=false;FLAGS.lastBust=false;$('phase').value=1;$('diff').value=+localStorage.getItem('wuwaDiceDiff')||0;$('oppHp').value=oppMaxHp()||'';$('cursed').value=-1;resetTurn(true);renderAll();});
+}
+
+function renderMatchSq(){
+  if(!SWAP_OPP.includes(OPP_ID)){$('oppCtl').innerHTML='';return;}
+  const sq=curSq(),changed=!!MSQ&&MSQ.some((x,i)=>x!==L.sq[i]);
+  $('oppCtl').innerHTML=`<div class="msq"><div class="msqhd"><b>이번 판 주사위</b><span>${OPP_ID==='sierra'?'바뀐 주사위를 눌러서 고르세요':'받은 주사위를 눌러서 고르세요'}</span>${changed?'<button id="msqReset">덱대로</button>':''}</div>
+   <div class="deck">${sq.map((id,i)=>{const s=SQM[id],leg=s.r==='전설';return `<button class="tile rar-${RL[s.r]}${MSQ&&id!==L.sq[i]?' chg':''}" data-ms="${i}" ${leg?'disabled':''}><img src="${icD(id)}" alt=""><div class="nm">${esc(shortName(s.ko))}</div></button>`;}).join('')}</div></div>`;
+  $('oppCtl').querySelectorAll('[data-ms]').forEach(b=>b.onclick=()=>pickMatchDie(+b.dataset.ms));
+  const r=$('msqReset');if(r)r.onclick=()=>{MSQ=null;saveMSQ();resetTurn(true);renderAll();};
+}
+function pickMatchDie(slot){
+  const cur=curSq();
+  const items=SQ.filter(s=>s.r!=='전설').map(s=>({k:s.id,t:shortName(s.ko),src:OFF.src.dice[s.id],html:fmtDesc(OFF.dice[s.id]||s.d),meta:`<span class="badge r-${RL[s.r]}">${RL[s.r]}</span>`,img:icD(s.id),f:s.r,cls:'rar-'+RL[s.r],sel:cur[slot]===s.id}));
+  pickerGrid(`이번 판 주사위 ${slot+1}`,withEquipped(items,[cur[slot]],byRarName(k=>SQM[k].r)),k=>{MSQ=cur.slice();MSQ[slot]=k;saveMSQ();resetTurn(true);renderAll();},RF.filter(x=>x[0]!=='전설'),'',true);
+}
+
+// ======================= 추천 덱 (사이트 계산 엔진 시뮬레이션으로 선정) =======================
+const REC_DECKS=[{"title": "영약의 휘장", "em": "elixir", "sq": ["laurel", "emerald1", "forest", "forest", "turquoise", "turquoise"], "cu": ["bubble", "candy", "oven"], "why": "", "stats": [], "lv": 3}, {"title": "반석의 휘장", "em": "bedrock", "sq": ["goldvein", "obsidian", "obsidian", "turquoise", "turquoise", "forest"], "cu": ["oven", "bubble", "world"], "why": "", "stats": [], "lv": 3}, {"title": "군무의 휘장", "em": "ensemble", "sq": ["startrace", "rosesalt1", "forest", "forest", "turquoise", "turquoise"], "cu": ["bubble", "candy", "oven"], "why": "", "stats": [], "lv": 3}, {"title": "불꽃의 휘장", "em": "flare", "sq": ["startrace", "limestone1", "forest", "forest", "turquoise", "turquoise"], "cu": ["bubble", "candy", "oven"], "why": "", "stats": [], "lv": 3}, {"title": "울림의 휘장", "em": "resound", "sq": ["startrace", "emerald1", "forest", "forest", "turquoise", "turquoise"], "cu": ["bubble", "candy", "oven"], "why": "", "stats": [], "lv": 3}, {"title": "불야의 휘장", "em": "everlight", "sq": ["goldvein", "obsidian", "obsidian", "forest", "turquoise", "turquoise"], "cu": ["clock", "lamp", "oven"], "why": "", "stats": [], "lv": 3}];
+function openRec(){
+  const it=(img,name)=>`<div class="it" title="${esc(name)}"><img src="${img}" alt=""><span>${esc(name)}</span></div>`;
+  $('recBody').innerHTML=REC_DECKS.map((d,i)=>`<div class="rec stag" style="--i:${i}"><div class="rt"><b>${esc(d.title)}</b><button class="use" data-rec="${i}">덱 적용</button></div>
+    <div class="ri">${d.sq.map(id=>it(icD(id),shortName(SQM[id].ko))).join('')}<span class="sep"></span>${it(icE(d.em,d.lv),EMM[d.em].ko.replace('의 휘장','')+' Lv'+d.lv)}${d.cu.filter(x=>x!=='none').map(id=>it(icC(id),CUM[id].ko)).join('')}</div></div>`).join('')
+    ;
+  $('recBody').querySelectorAll('[data-rec]').forEach(b=>b.onclick=()=>{const card=b.closest('.rec');if(card.classList.contains('picked'))return;card.classList.add('picked');setTimeout(()=>{const d=REC_DECKS[+b.dataset.rec];L.sq=d.sq.slice();L.em=d.em;L.lv=d.lv;L.cu=d.cu.slice();sanitizeLoadout();save();MSQ=null;saveMSQ();resetTurn(true);renderAll();closeModal('recModal');toast(`「${d.title}」 덱을 적용했어요`);},260);});
+  openModal('recModal');
+}
+$('btnRec').onclick=openRec;
+// ======================= 저장한 덱 =======================
+const SVK='wuwaDiceSaved';
+let SAVED=[];try{SAVED=JSON.parse(localStorage.getItem(SVK))||[];}catch(e){SAVED=[];}
+const deckKey=d=>JSON.stringify([d.sq,d.em,d.lv,d.cu]);
+function saveSaved(){localStorage.setItem(SVK,JSON.stringify(SAVED));}
+function openSaved(opt){opt=opt||{};
+  const it=(img,name)=>`<div class="it" title="${esc(name)}"><img src="${img}" alt=""><span>${esc(name)}</span></div>`;
+  const cur=deckKey(L);
+  if(!opt.keep)$('saveName').value='';$('saveName').placeholder=`덱 ${SAVED.length+1}`;
+  $('savedBody').innerHTML=SAVED.length?SAVED.map((d,i)=>{const same=deckKey(d)===cur;return `<div class="rec ${opt.fresh===i?'fresh':''} ${opt.stagger?'stag':''}" style="--i:${i}"><div class="rt"><b>${esc(d.name)}</b><button class="del" data-del="${i}">삭제</button><button class="use ${same?'on':''}" data-load="${i}" ${same?'disabled':''}>${same?'사용 중':'덱 적용'}</button></div>
+    <div class="ri">${d.sq.map(id=>it(icD(id),shortName(SQM[id].ko))).join('')}<span class="sep"></span>${it(icE(d.em,d.lv),EMM[d.em].ko.replace('의 휘장','')+' Lv'+d.lv)}${d.cu.filter(x=>x!=='none').map(id=>it(icC(id),CUM[id].ko)).join('')}</div></div>`;}).join('')
+    :'<div class="sv-empty">저장한 덱이 없어요</div>';
+  $('savedBody').querySelectorAll('[data-load]').forEach(b=>b.onclick=()=>{const card=b.closest('.rec');if(card.classList.contains('picked'))return;card.classList.add('picked');setTimeout(()=>{const d=SAVED[+b.dataset.load];L.sq=d.sq.slice();L.em=d.em;L.lv=d.lv;L.cu=d.cu.slice();sanitizeLoadout();save();MSQ=null;saveMSQ();resetTurn(true);renderAll();closeModal('savedModal');toast(`「${d.name}」 덱을 적용했어요`);},260);});
+  $('savedBody').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const i=+b.dataset.del,d=SAVED[i];ask(`「${d.name}」 덱을 삭제할까요?`,'삭제',true).then(v=>{if(!v)return;const card=b.closest('.rec');card.style.maxHeight=card.offsetHeight+'px';void card.offsetHeight;card.classList.add('gone');setTimeout(()=>{SAVED.splice(i,1);saveSaved();openSaved({keep:1});},260);});});
+  if(!$('savedModal').classList.contains('open'))openModal('savedModal');
+}
+$('btnSaved').onclick=()=>openSaved({stagger:1});
+$('saveDo').onclick=()=>{
+  const name=($('saveName').value.trim()||$('saveName').placeholder).slice(0,20);
+  const d={name,sq:L.sq.slice(),em:L.em,lv:L.lv,cu:L.cu.slice(),t:Date.now()};
+  const same=SAVED.findIndex(x=>deckKey(x)===deckKey(d));
+  if(same>=0){toast(`같은 덱이 「${SAVED[same].name}」으로 이미 저장돼 있어요`);fx($('saveDo'),'nope');const c=$('savedBody').querySelectorAll('.rec')[same];if(c){c.scrollIntoView({block:'nearest',behavior:'smooth'});fx(c,'fresh');}return;}
+  SAVED.unshift(d);saveSaved();openSaved({fresh:0});$('savedBody').scrollTo({top:0,behavior:'smooth'});toast(`「${name}」 저장했어요`);
+};
+$('saveName').addEventListener('keydown',e=>{if(e.key==='Enter')$('saveDo').click();});
+
+// ======================= 추천 방식 =======================
+function renderStrat(){$('strat').value='win';}
+
+
+// ======================= 이번 턴 =======================
+function autoFlags(){
+  const mx=oppMaxHp(),hp=+$('oppHp').value;
+  FLAGS.knife=mx>0&&hp>0&&hp<mx*.3;
+}
+function segChip(label,key,vals,cur,fmt){return `<span class="chip in">${label}<span class="mseg">${vals.map(v=>`<button data-${key}="${v}" class="${String(cur)===String(v)?'on':''}">${fmt?fmt(v):v}</button>`).join('')}</span></span>`;}
+function renderExtras(){
+  autoFlags();
+  const h=[],op=OPP[OPP_ID],SQ=curSq();
+  h.push(`<span class="chip"><b>${$('turnNo').value}</b>턴째</span>`);
+  if(op&&op.ph&&op.ph.length>1)h.push(`<span class="chip">HP 단계 <b>${$('phase').value} / ${op.ph.length}</b></span>`);
+  // 게임 화면에서만 알 수 있는 값: 필요할 때만 입력
+  if(L.em==='elixir'&&!cnt('laurel'))h.push(segChip('영약 숫자','el',[2,3,4,6],$('elixNum').value));
+  else if(L.em==='elixir')h.push(`<span class="chip">영약 <b>${+$('elixNum').value||'-'}</b></span>`); // 자리를 미리 잡아 줄이 밀리지 않게
+  if(L.em==='elixir'&&OPP_ID!=='tasia'){const lim=L.lv>=3?4:3,left=Math.max(0,lim-(T.elixUsed||0));h.push(`<span class="chip ${left?'':'on'}">남은 영약 <b>${left}/${lim}</b></span>`);}
+  if(L.em==='everlight'){const m=+$('marks').value||0;h.push(`<span class="chip ${m>=4?'on':''}">휘장 임무 <b>${m}/4</b>${m<4?` · ${EVM[m].t}`:' 완료'}</span>`);}
+  if(L.em==='flare')h.push(`<span class="chip in">🔥 고열 에너지<span class="mseg"><button data-ht="-1">−</button><b id="heatTxt" style="min-width:22px;text-align:center">${+$('heat').value||0}</b><button data-ht="1">+</button></span></span>`);
+  if(OPP_ID==='backblade')h.push(segChip('약화된 주사위','cs',[-1,...SQ.map((s,i)=>i).filter(i=>SQM[SQ[i]].r!=='전설')],+$('cursed').value,v=>v<0?'모름':`<img src="${icD(SQ[v])}" alt="" style="width:18px;height:18px;vertical-align:-4px"> ${v+1}`));
+  if(has('cookware'))h.push(`<button class="chip ${FLAGS.cookware?'on':''}" data-ck="1">${FLAGS.cookware?'✓ ':''}내 HP%가 상대보다 낮음</button>`);
+  if(has('sail')&&FLAGS.sailUsed)h.push(`<span class="chip">우인의 배 사용함</span>`);
+  if(has('knife')&&FLAGS.knife)h.push(`<span class="chip on">상대 HP 30% 미만</span>`);
+  if(has('recorder')&&FLAGS.lastBust)h.push(`<span class="chip on">지난 턴 무효</span>`);
+  $('extras').innerHTML=h.join('');$('extras').style.display=h.length?'':'none';
+  const X=$('extras'),re=()=>{renderExtras();autoCalc();};
+  X.querySelectorAll('[data-el]').forEach(b=>b.onclick=()=>{$('elixNum').value=b.dataset.el;re();});
+  X.querySelectorAll('[data-mk]').forEach(b=>b.onclick=()=>{$('marks').value=b.dataset.mk;localStorage.setItem('wuwaDiceMarks',b.dataset.mk);re();});
+  X.querySelectorAll('[data-ht]').forEach(b=>b.onclick=()=>{$('heat').value=Math.max(0,Math.min(L.lv>=3?7:8,(+$('heat').value||0)+ +b.dataset.ht));re();}); /* 고열 에너지 상한: Lv3 7, Lv1·2 8 */
+  X.querySelectorAll('[data-cs]').forEach(b=>b.onclick=()=>{$('cursed').value=b.dataset.cs;re();});
+  X.querySelectorAll('[data-ck]').forEach(b=>b.onclick=()=>{FLAGS.cookware=!FLAGS.cookware;localStorage.setItem('wuwaDiceCook',FLAGS.cookware?'1':'0');re();});
+  $('turnTxt').textContent=$('turnNo').value;tweenNum($('tPtsTxt'),Math.round(+$('tPts').value||0));
+}
+// ---------- 상태 요약: 이번 턴 점수 / 무효 확률 / 총 결산 / 상대 HP(결산 시)
+let REC=null; // 추천 결과 (있으면 그 기준으로 표시)
+// 고열 에너지 표시: 눈을 입력하면 이번 던지기(+1)를, 추천·다른 선택이 정해지면 그대로 남겼을 때(석회암 등 포함) 값을 바로 보여 준다
+function liveHeat(){const el=$('heatTxt');if(!el)return;const base=+$('heat').value||0,cap=L.lv>=3?7:8;let v=base;
+  if(L.em==='flare'&&OPP_ID!=='tasia'){if(REC&&REC.N)v=REC.N.blazing?cap:Math.min(cap,REC.N.heat||0);else if(base<cap&&rollingIdx().length&&rollingIdx().every(i=>T.faces[i]))v=base+1;}
+  el.textContent=v;}
+function renderStatus(){liveHeat();
+  let c,S;try{c=mkCtx();S=ctxT();}catch(e){return;}
+  // 추천·다른 선택으로 남길 주사위가 정해져 있으면, 그대로 남겼을 때의 이번 턴 점수를 바로 보여 준다
+  const t=Math.round(REC&&REC.N?REC.N.t:(+$('tPts').value||0));
+  tweenNum($('tPtsTxt'),t);$('turnTxt').textContent=$('turnNo').value;
+  const hp=$('oppHp').value===''?oppMaxHp():+$('oppHp').value;
+  let bp=null,bsub='',N=null;
+  try{const D=baseDP(c);
+    if(REC){N=REC.N;const a1=Math.round(N.t),s1=Math.round(oppDamage(N,{...c,hp:0}).score);$('tPtsSub').innerHTML=s1!==a1?`결산 시 <em>${s1.toLocaleString()}</em>`:'&nbsp;';
+      if(REC.cont&&!REC.win){bp=REC.bp;bsub=`${N.rolling.filter(Boolean).length}개 다시 던질 때`;}else{bp=REC.b<0?null:bustProbN(N,c,D);bsub=bp==null?'결산 추천':`${N.rolling.filter(Boolean).length}개 다시 던질 때`;}}
+    else{const sc=Math.round(oppDamage(S,{...c,hp:0}).score);$('tPtsSub').innerHTML=Math.round(S.t)>0&&sc>0&&sc!==Math.round(S.t)?`결산 시 <em>${sc.toLocaleString()}</em>`:'&nbsp;';const n=rollingIdx().length;bp=bustProbN(S,c,D);bsub=`${n}개 던질 때`;N=S;}
+  }catch(e){}
+  const bt=$('bustTxt');if(bp==null){bt.textContent='-';bt._v=null;}else tweenNum(bt,bp*100,v=>v.toFixed(1)+'%',300);bt.className=bp==null?'':bp<.1?'lo':bp<.3?'mid':'hi';$('bustSub').textContent=bsub||'\u00a0';
+  let hs='&nbsp;';
+  if(hp>0&&N){const d=oppDamage(N,{...c,hp:0});const v=Math.round(d.dmg);if(v>0)hs=`→ <em>${Math.max(0,Math.round(hp-v)).toLocaleString()}</em>`;}
+  $('hpSub').innerHTML=hs;
+  let live=0;try{if(N)live=Math.round(oppDamage(N,{...c,hp:0}).score);}catch(e){}
+  if(!(N&&(N.t>0)))live=0;
+  $('totTxt').textContent=Math.round(MATCH.total+live).toLocaleString();
+  $('totSub').innerHTML=live>0?`확정 ${Math.round(MATCH.total).toLocaleString()} + 이번 턴 <em>${live.toLocaleString()}</em>`:'&nbsp;';
+  $('btnBack').disabled=!SNAPS.length;
+}
+const PIPS={1:[[50,50]],2:[[29,29],[71,71]],3:[[27,27],[50,50],[73,73]],4:[[29,29],[71,29],[29,71],[71,71]],5:[[27,27],[73,27],[50,50],[27,73],[73,73]],6:[[29,25],[71,25],[29,50],[71,50],[29,75],[71,75]]};
+function pip(f,cls){return `<svg class="pip p${f} ${cls||''}" viewBox="0 0 100 100"><rect x="5" y="5" width="90" height="90" rx="20"/>${PIPS[f].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${f===1?14:9.5}"/>`).join('')}</svg>`;}
+// 월계관: 영약의 휘장이면 콤보 전까지 항상 영약 숫자 → 첫 입력으로 영약 숫자를 정하고 이후 자동 입력
+function laurelIdx(){return (L.em==='elixir'&&OPP_ID!=='tasia')?sqList().indexOf('laurel'):-1;}
+function laurelAuto(){const li=laurelIdx();return li>=0&&T.rolling[li]&&!T.laurelOff?li:-1;}
+function autoFill(){const li=laurelAuto(),e=+$('elixNum').value;if(li>=0&&e&&!T.faces[li])T.faces[li]=e;}
+let curSlot=-1,keepMask=null;
+function nextEmpty(){const li=laurelAuto();if(li>=0&&!+$('elixNum').value&&!T.faces[li])return li;const r=rollingIdx();return r.find(i=>!T.faces[i])??-1;}
+function renderBoard(){
+  autoFill();const SL=sqList(),AL=+$('elixNum').value?laurelAuto():-1;if(curSlot<0||!T.rolling[curSlot]||T.faces[curSlot])curSlot=nextEmpty();
+  $('board').className='board'+(SL.length>7?' n8':SL.length>6?' n7':'');
+  $('board').innerHTML=SL.map((id,i)=>{
+    const roll=T.rolling[i],f=T.faces[i];
+    const cls=['die',!roll?'locked':'',keepMask&&keepMask[i]?'keep':'',i===AL?'autod':''].join(' ');
+    const pf=!roll&&T.prev[i]?T.prev[i]:0;
+    return `<div class="${cls}" data-i="${i}">${i===AL?'<span class="auto">자동</span>':''}<img class="ic" src="${icD(id)}" alt=""><div class="dn">${esc(shortName(SQM[id].ko))}${i>=curSq().length?' · 추가':''}</div>
+      <div class="val">${roll?(f?pip(f):'<span class="q"></span>'):(pf?pip(pf):'')}</div></div>`;}).join('');
+  {// 바로 이어지는 다시 그리기에도 애니메이션이 끊기지 않게, 시작 시각을 기억해 두고 다시 붙인다
+   const pb=renderBoard._p,A=renderBoard._a||(renderBoard._a=[]),now=performance.now();const ds=$('board').querySelectorAll('.die');
+   if(pb)ds.forEach((d,i)=>{const roll=T.rolling[i],f=T.faces[i],k=keepMask&&keepMask[i];
+     if(roll&&f&&pb.f[i]!==f)A[i]={c:'pop',t:now};
+     else if(roll&&!f&&(!pb.r[i]||pb.f[i]))A[i]={c:'rollin',t:now};
+     else if(!roll&&pb.r[i])A[i]={c:'lockin',t:now};
+     if(k&&!pb.k[i])A[i]={c:'keepin',t:now};});
+   ds.forEach((d,i)=>{const a=A[i];if(a&&now-a.t<120)fx(d,a.c);});
+   renderBoard._p={f:T.faces.slice(),r:T.rolling.slice(),k:keepMask?keepMask.slice():[]};}
+  $('board').querySelectorAll('.die').forEach(d=>d.onclick=()=>{const i=+d.dataset.i;if(!T.rolling[i])return;fx(d,'tap');openFace(i);});
+  // 월계관 첫 입력은 영약 숫자(2·3·4·6)만 가능
+  const lim=curSlot>=0&&curSlot===laurelAuto()&&!+$('elixNum').value;
+  $('pad').querySelectorAll('button').forEach(b=>b.disabled=lim&&!['2','3','4','6'].includes(b.dataset.f));
+  renderStatus();if(typeof saveLive==='function')saveLive();
+}
+$('pad').innerHTML=[1,2,3,4,5,6].map(f=>`<button data-f="${f}" aria-label="${f}">${pip(f)}</button>`).join('');
+$('pad').querySelectorAll('button').forEach(b=>b.onclick=()=>enterFace(+b.dataset.f));
+// 눈 선택 모달: 주사위 칸을 누르면 열리고, 눈을 고르면 닫힌다
+let faceSlot=-1;
+function openFace(i){
+  faceSlot=i;const id=sqList()[i];
+  const laurelFirst=i===laurelAuto(); // 월계관은 영약 숫자(2·3·4·6)만
+  const RI=rollingIdx(),pos=RI.indexOf(i);
+  $('faceTitle').innerHTML=`<img src="${icD(id)}" alt="">${esc(shortName(SQM[id].ko))}${pos>=0&&RI.length>1?`<span class="fcnt">${pos+1}/${RI.length}</span>`:''}`;
+  $('faceGrid').innerHTML=[1,2,3,4,5,6].map(f=>`<button data-ff="${f}" class="${T.faces[i]===f?'on':''}" ${laurelFirst&&![2,3,4,6].includes(f)?'disabled':''}>${pip(f)}</button>`).join('');
+  $('faceGrid').querySelectorAll('[data-ff]').forEach(b=>b.onclick=()=>{
+    const f=+b.dataset.ff;
+    if(faceSlot===laurelAuto())$('elixNum').value=0;
+    T.faces[faceSlot]=0;curSlot=faceSlot;enterFace(f);
+    // 숫자를 고르면 앞에서부터 다음 빈 주사위 창으로 바로 넘어감
+    if(curSlot>=0&&T.rolling[curSlot]&&!T.faces[curSlot])openFace(curSlot);else closeModal('faceModal');});
+  openModal('faceModal');
+}
+function enterFace(f){
+  if(curSlot<0)curSlot=nextEmpty();if(curSlot<0)return;
+  const y0=null; // 첫 입력 때 설정 칸 자동 접기는 화면이 튀어서 없앰 (「접기」로 직접 접기)
+  if(curSlot===laurelAuto()&&!+$('elixNum').value){if(![2,3,4,6].includes(f))return;$('elixNum').value=f;renderExtras();}
+  T.faces[curSlot]=f;keepMask=null;curSlot=nextEmpty();renderBoard();
+  if(curSlot<0)calc();else clearOut();
+  if(y0!=null)window.scrollBy(0,$('board').getBoundingClientRect().top-y0); // 설정 칸이 접혀도 주사위 칸 위치 그대로
+}
+function undoFace(){const al=+$('elixNum').value?laurelAuto():-1;const r=rollingIdx().filter(i=>T.faces[i]&&i!==al);if(!r.length)return;const i=r[r.length-1];T.faces[i]=0;curSlot=i;keepMask=null;clearOut();renderBoard();}
+$('btnClear').onclick=()=>{T.faces=arr(0);curSlot=-1;keepMask=null;clearOut();renderBoard();};
+$('btnUndo').onclick=()=>undoFace();
+$('btnBack').onclick=()=>backOne();
+$('oppHp').onchange=()=>{renderExtras();autoCalc();};
+function startNewMatch(){archiveMatch();MSQ=null;saveMSQ();$('marks').value=0;localStorage.setItem('wuwaDiceMarks',0);EVB=0;$('turnNo').value=1;$('phase').value=1;$('oppHp').value=oppMaxHp()||'';$('heat').value=0;FLAGS.sailUsed=false;FLAGS.lastBust=false;resetTurn(false);renderAll();}
+$('newMatch').onclick=()=>{startNewMatch();toast('새 대결을 시작합니다');};
+function resetTurn(keepTurnNo){const eb=keepTurnNo&&T?(T.evbPend||T.evbTurn||0):0;T=newTurnState();if(eb)T.evbPend=eb;$('tPts').value=(L.cu.includes('horn')&&OPP_ID!=='tasia')?50:0; // 큰뿔 사냥 나팔: 턴 시작 +50
+  $('elixNum').value=0;$('cursed').value=-1;keepMask=null;curSlot=-1;clearOut();}
+function clearOut(){$('out').innerHTML='<div class="outph">주사위를 눌러 나온 눈을 입력하세요</div>';REC=null;calc._tok=(calc._tok||0)+1;}
+function autoCalc(){if(rollingIdx().every(i=>T.faces[i]))calc();}
+
+// ======================= 계산 =======================
+let lastRows=null,lastCtx=null;
+function calc(){
+  const c=mkCtx();const S=ctxT();
+  const idx=rollingIdx();
+  if(idx.some(i=>!S.faces[i]))return;
+  const faces=idx.map(i=>[i,S.faces[i]]);
+  if(L.em==='elixir'&&!cnt('laurel')&&!+$('elixNum').value){$('out').innerHTML='<div class="note">영약 숫자를 골라 주세요.</div>';return;}
+  if(L.em==='elixir'&&!+$('elixNum').value&&!T.laurelOff){const lf=faces.find(([i,f])=>c.sq[i]==='laurel'&&[2,3,4,6].includes(f));if(lf){$('elixNum').value=lf[1];return calc();}}
+  const S1={...S,once:{...S.once}};onRoll(S1,faces,c);if(T.evbPend&&L.em==='everlight')S1.t+=T.evbPend;faces.forEach(([i,f])=>S1.prev[i]=f);
+  const rollBonus=S1.t-S.t;
+  let mode=$('strat').value,note='';
+  if(mode==='win'&&!(c.hp>0)){mode='ev';note='상대 HP를 몰라서 「한 턴 최고점」 기준으로 계산했어요.';}
+  if(c.hp>0){c.hpPh=c.hp;c.hp=hpTotal(c);} // hpPh: 지금 단계 HP (단계를 넘긴 피해는 버려짐 — 인게임 확인 2026-12-28)
+  const ks=allKeeps(S1,faces,c);
+  if(!ks.length){
+    if(c.opp==='silent'&&c.turn%2===0&&!S.once.silentRe){T.once.silentRe=1;T.faces=arr(0);curSlot=-1;renderBoard();
+      $('out').innerHTML=`<div class="rcard stop"><div class="rhead"><span class="rbig">다시 던지기</span></div><div class="rsub">무효지만 과묵한 남자 효과로 한 번 더 던질 수 있어요.</div></div>`;return;}
+    const extra=[];if(c.cu.has('floatie'))extra.push(`악몽 튜브로 ${Math.round(S1.t*.15)}점 유지`);if(c.opp==='wyatt'||(c.opp==='silent'&&c.turn%2===1))extra.push('무효 페널티 500 피해');
+    $('out').innerHTML=`<div class="rcard bust"><div class="rhead"><span class="rbig">무효</span></div>${extra.length?`<div class="rsub">${extra.join(' · ')}</div>`:''}<button class="cta" id="bustNext">다음 턴으로</button></div>`;
+    $('bustNext').onclick=()=>{const SID=pushSnap();const be=rollEntry([],0,false,true);be.sid=SID;MATCH.cur.push(be);const kept=(T.dmgT||0)+(c.cu.has('floatie')?Math.round(S1.t*.15):0);const hp0=MATCH.cur.length>1?(MATCH.hp0||curHp()):curHp();DD={dmg:0,adv:false};const m=dealDamage(kept);endTurn('bust',0,hp0,hpEnd());if(isDead()){startNewMatch();toast('상대를 쓰러뜨렸어요! 새 대결을 시작했어요');return;}if(m)setTimeout(()=>toast(m),50);FLAGS.lastBust=true;if(S1.once.sail)FLAGS.sailUsed=true;$('turnNo').value=(+$('turnNo').value||1)+1;$('heat').value=c.em==='flare'?(S1.blazing?0:Math.ceil((S1.heat||0)/2)):0;resetTurn(false);startTurnBonus();renderAll();toast('다음 턴');window.scrollTo({top:$('play').offsetTop-8,behavior:'smooth'});};
+    return;
+  }
+  const D=baseDP(c);
+  $('out').innerHTML='<div class="loading"><span class="spin"></span>계산 중<div class="lbar"><i id="ldBar"></i></div></div>';
+  const tok=calc._tok=(calc._tok||0)+1;
+  const pk=planK(c),K=pk.KU;
+  evaluateAsync(ks,S1,c,D,mode,pk.K,pk.KU,p=>{const b=$('ldBar');if(b&&calc._tok===tok)b.style.width=Math.round(p*100)+'%';}).then(rows=>{
+    if(calc._tok!==tok)return; // 계산 중에 입력이 바뀌었으면 버림
+    lastRows=rows;lastCtx=c;
+    showResult(rows,c,mode,K,note,rollBonus,isSimple(c));
+  });
+}
+function keepChips(k,c,small){
+  return k.keep.map(y=>small?`<span><img src="${icD(c.sq[y.i])}" alt="">${pip(y.f)}</span>`:`<span class="kd"><img src="${icD(c.sq[y.i])}" alt="">${pip(y.f)}</span>`).join('');
+}
+function showResult(rows,c,mode,K,note,rollBonus,simple,sel){
+  sel=sel||0;const o=rows[sel],best=rows[0];REC=o;
+  keepMask=arr(0);o.k.keep.forEach(x=>keepMask[x.i]=1);renderBoard();
+  const left=o.N.rolling.filter(Boolean).length,r=o.k.r;
+  const settle=Math.round(oppDamage(o.N,{...c,hp:0}).score);
+  const recSettle=o.win||!o.cont;
+  const P=v=>mode==='win'?pc(Math.max(0,v)):Math.round(v).toLocaleString()+'점';
+  let cls,big;
+  if(o.win){cls='win';big='결산하면 승리';}
+  else if(o.cont){cls='go';big=r.combo?`콤보! ${left}개 다시 던지기`:`${left}개 다시 던지기`;}
+  else{cls='stop';big='결산';}
+  const why=o.win?'':(o.cont&&mode==='win'&&o.bU<o.aU)?`결산하는 쪽이 2턴 안 승리 확률은 조금 높지만, 다시 던지면 이번 턴에 바로 끝낼 수 있는 확률(${pc(o.wn)})이 있어서 다시 던지기를 추천해요.`:(!o.cont&&o.b>=0)?'무효 위험이 커서 결산하는 편이 빨리 이기는 데 유리해요.':(!o.cont&&o.b<0)?(o.k.keep.some(x=>c.sq[x.i]==='laurel')?'월계관은 마지막 콤보용으로 아껴 두는 게 좋아서, 지금 남기면 결산만 계산했어요.':'이 선택은 결산만 계산했어요.'):'';
+  const wl=mode==='win'?((c.turn||1)<=2?'2턴째까지 승리':'이번 턴 승리'):'기대 점수';
+  const tag=on=>on?'<i>추천</i>':'';
+  let h=`<div class="rcard ${cls}${o.cont&&r.combo?' combo':''}${sel?' resel':''}"><div class="rhead"><span class="rbig">${big}</span>${sel?'<span class="rmet">직접 고름</span>':''}</div>
+    <div class="opts">
+      <button class="opt ${recSettle?'':'on'}" id="doCont"><div class="ot">다시 던지기${tag(!recSettle)}</div><div class="ov"><span>무효</span><b>${pc(o.bp).replace('.0%','%')}</b></div></button>
+      <button class="opt ${recSettle?'on':''}" id="doSettle"><div class="ot">결산${tag(recSettle)}</div><div class="ov">${o.win?'<b>승리</b>':`<b>${settle.toLocaleString()}</b><span>점</span>`}</div></button>
+    </div></div>`;
+  if(rows.length>1)h+=`<details class="alts"${sel?' open':''}><summary>다른 선택</summary>${rows.slice(0,10).map((p,j)=>`<button class="alt ${j===sel?'on':''}" data-j="${j}"><div class="ks">${keepChips(p.k,c,true)}</div><span class="tag ${p.win?'win':p.cont?'go':'stop'}">${j===0?'추천 · ':''}${p.win?'승리':p.cont?'다시':'결산'}</span><span class="v">${p.win?'승리':p.cont?`무효 ${pc(p.bp).replace('.0%','%')}`:`${Math.round(oppDamage(p.N,{...c,hp:0}).score).toLocaleString()}점`}</span></button>`).join('')}</details>`;
+  $('out').innerHTML=h;
+  $('doCont').onclick=()=>applyChoice(o,c,'cont');
+  $('doSettle').onclick=()=>applyChoice(o,c,'settle');
+  $('out').querySelectorAll('[data-j]').forEach(b=>{b.onclick=()=>showResult(rows,c,mode,K,note,rollBonus,simple,+b.dataset.j);});
+  renderStatus();
+}
+let DD={dmg:0,adv:false}; // 이번 처리에서 실제로 들어간 피해 / 단계 넘김 여부 (전투 기록용)
+function dealDamage(v,comboed){
+  const hp=$('oppHp').value===''?oppMaxHp():+$('oppHp').value;if(!(hp>0)||!(v>0))return '';
+  DD.dmg+=Math.min(v,hp);
+  const op=OPP[OPP_ID];let left=Math.max(0,Math.round(hp-v));
+  if(OPP_ID==='giovanna'&&!comboed&&!(op&&op.ph&&+$('phase').value<op.ph.length))left=Math.max(1,left); // 콤보 없이는 격파 불가
+  if(left<=0&&op&&op.ph&&+$('phase').value<op.ph.length){const p=+$('phase').value+1;DD.adv=true;$('phase').value=p;$('oppHp').value=op.ph[p-1];return `${p}단계로 넘어갔어요 (HP ${op.ph[p-1]}).`;}
+  $('oppHp').value=left;{const st=$('oppHp').closest('.stat');fx(st,'hit');floatText(st,'-'+Math.round(Math.min(v,hp)).toLocaleString(),'dmg');}return left<=0?'상대를 쓰러뜨렸어요!':`상대 HP ${Math.round(hp)} → ${left}`;
+}
+// ======================= 불야의 휘장 임무 (게임 데이터 순서) =======================
+const EVM=[
+  {t:'한 번에 주사위 3개 이상 선택',ok:e=>e.kept>=3},
+  {t:'한 턴에 서로 다른 숫자 3종 이상 선택하고 결산',ok:e=>e.settle&&e.kinds>=3},
+  {t:'콤보 1회',ok:e=>e.combo},
+  {t:'주사위 1개 남았을 때 던져서 콤보',ok:e=>e.combo&&e.rolled===1}];
+let EVB=0; // 표식 1: 다음 턴 추가 점수
+function everlightEvent(e){
+  if(L.em!=='everlight'||OPP_ID==='tasia')return [];
+  const lv=L.lv,msgs=[];msgs.dmg=0;let m=+$('marks').value||0;const d0=DD.dmg;
+  while(m<4&&EVM[m].ok(e)){
+    m++;
+    if(m===1){EVB+=lv>=2?180:150;msgs.push(`표식 1: 다음 턴 +${lv>=2?180:150}점`);}
+    else if(m===2){const d=lv>=2?360:300;const r=dealDamage(d);msgs.push(`표식 2: 상대에게 ${d} 피해${r?' · '+r:''}`);}
+    else if(m===3)msgs.push(`표식 3: 내 HP ${lv>=2?780:650} 회복 · 첫 던지기의 2도 득점`);
+    else msgs.push('표식 4: 2 득점이 매 던지기마다 적용');
+    if(L.cu.includes('lamp')){const r=dealDamage(150);msgs.push(`깜박이는 등불 150 피해${r?' · '+r:''}`);}
+  }
+  $('marks').value=m;localStorage.setItem('wuwaDiceMarks',m);msgs.dmg=DD.dmg-d0;
+  return msgs;
+}
+const bitCount=n=>{let k=0;for(let f=1;f<=6;f++)if(n&(1<<f))k++;return k;};
+// 표식 1 보너스: 다음 턴 첫 굴림 뒤에 그 턴 점수로 들어온다 (무효가 나면 함께 사라짐)
+function startTurnBonus(){if(L.em!=='everlight')EVB=0;if(EVB){T.evbPend=(T.evbPend||0)+EVB;EVB=0;}}
+// ======================= 전투 기록 =======================
+function newMatchObj(){return{opp:OPP_ID,t0:Date.now(),total:0,turns:[],cur:[],result:null,deck:{sq:curSq().slice(),em:L.em,lv:L.lv,cu:L.cu.slice()}};}
+let MATCH,HIST;
+try{MATCH=JSON.parse(localStorage.getItem('wuwaDiceMatch'));}catch(e){}
+try{HIST=JSON.parse(localStorage.getItem('wuwaDiceHistory'))||[];}catch(e){HIST=[];}
+if(!MATCH||!MATCH.turns)MATCH=newMatchObj();
+function saveLog(){localStorage.setItem('wuwaDiceMatch',JSON.stringify(MATCH));localStorage.setItem('wuwaDiceHistory',JSON.stringify(HIST.slice(0,30)));}
+function archiveMatch(){SNAPS=[];saveSnaps();if(MATCH.turns.length||MATCH.cur.length){HIST.unshift(MATCH);HIST=HIST.slice(0,30);}MATCH=newMatchObj();saveLog();}
+function rollEntry(keepIdx,pts,combo,bust){const sq=sqList();return{f:rollingIdx().map(i=>[sq[i],T.faces[i],keepIdx.includes(i)?1:0]),pts:Math.round(pts||0),combo:combo?1:0,bust:bust?1:0};}
+function endTurn(kind,score,hp0,hp1,n){
+  MATCH.turns.push({n:n||+$('turnNo').value||1,kind,score:Math.round(score||0),hp0:Math.round(hp0||0),hp1:Math.round(hp1||0),rolls:MATCH.cur});
+  MATCH.cur=[];if(kind==='settle')MATCH.total+=score||0;
+  const op=OPP[OPP_ID];if(hp0>0&&hp1<=0&&curHp()<=0&&!(op&&op.ph&&+$('phase').value<op.ph.length))MATCH.result='win';
+  saveLog();
+}
+const curHp=()=>$('oppHp').value===''?oppMaxHp():+$('oppHp').value;
+const hpEnd=()=>DD.adv?0:curHp(); // 단계를 넘겼으면 기록에는 「→ 0」
+const isDead=()=>$('oppHp').value!==''&&+$('oppHp').value<=0;
+function rollsHtml(rs,ed){return `<div class="lg-rolls">${rs.map(r=>`<div class="lg-roll ${ed&&r.sid&&SNAPS.some(x=>x.id===r.sid)?'ed':''}" data-sid="${ed&&r.sid||''}">${r.f.map(([t,f,k])=>f?pip(f,k?'k':''):'').join('')}<span class="g ${r.combo?'c':''}">${r.bust?'무효':r.combo?`콤보 +${r.pts}`:`+${r.pts}`}${r.dmg?` · 피해 ${r.dmg}`:''}</span></div>`).join('')}</div>`;}
+function turnsHtml(m,ed){
+  const rows=[];
+  for(const t of m.turns)rows.push(`<div class="lg-turn"><div class="lg-top"><span class="n">${t.n}턴</span><span class="r ${t.kind==='kill'?'settle':t.kind}">${t.kind==='settle'?`결산 ${t.score.toLocaleString()}`:t.kind==='kill'?'격파':'무효'}</span>${t.hp0?`<span class="hp">상대 HP ${t.hp0.toLocaleString()} → ${t.hp1.toLocaleString()}</span>`:''}</div>${rollsHtml(t.rolls,ed)}</div>`);
+  if(m.cur&&m.cur.length)rows.push(`<div class="lg-turn"><div class="lg-top"><span class="n">${$('turnNo').value}턴</span><span class="r live">진행 중</span></div>${rollsHtml(m.cur,ed)}</div>`);
+  return rows.join('')||'<div class="lg-empty">기록 없음</div>';
+}
+function renderLog(){
+  const on=OPP_ID!=='none'?oppName(OPP_ID).name:'상대 없음';
+  const past=HIST.map((m,i)=>{const n=OPP[m.opp]?oppName(m.opp).name:'상대 없음';const d=new Date(m.t0);
+    return `<details class="lg-match"><summary><span class="${m.result==='win'?'w':''}">${m.result==='win'?'승리':'중단'}</span><span>${esc(n)} · ${m.turns.length}턴 · 총 결산 ${Math.round(m.total).toLocaleString()}</span><span class="d">${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</span></summary>${turnsHtml({...m,cur:[]})}</details>`;}).join('');
+  $('logPanel').innerHTML=`<div class="lg-hd"><b>전투 기록</b><span>${esc(on)} · ${MATCH.turns.length}턴 · 총 결산 ${Math.round(MATCH.total).toLocaleString()}${MATCH.result==='win'?' · 승리':''}</span></div>${turnsHtml(MATCH,true)}
+   ${HIST.length?`<details class="lg-past"><summary>지난 대결 ${HIST.length}개</summary>${past}<button id="lgClear" style="font-size:12px;color:var(--sub);margin-top:6px">지난 기록 지우기</button></details>`:''}`;
+  $('logPanel').querySelectorAll('.lg-roll.ed').forEach(el=>el.onclick=()=>{const id=+el.dataset.sid,k=SNAPS.findIndex(x=>x.id===id),n=SNAPS.length-k;if(n>1){ask(`이 굴림으로 돌아갈까요?\n아래의 굴림 ${n-1}개 기록이 지워져요.`,'돌아가기',true).then(v=>{if(v)restoreSnap(id);});return;}restoreSnap(id);});
+  const c=$('lgClear');if(c)c.onclick=()=>{ask('지난 대결 기록을 모두 지울까요?','지우기',true).then(v=>{if(v){HIST=[];saveLog();renderLog();}});};
+  {const a=[...$('logPanel').querySelectorAll('.lg-turn,.lg-roll')].filter(e=>!e.closest('.lg-past')),now=performance.now();
+   if(renderLog._n!=null&&a.length>renderLog._n)renderLog._a={from:renderLog._n,t:now};
+   const A=renderLog._a;if(A&&now-A.t<200)a.slice(A.from).forEach(e=>fx(e,'rowin'));
+   renderLog._n=a.length;}
+}
+// ---------- 이전 굴림 고치기: 굴림을 진행하기 직전 상태를 저장해 두고 되돌린다
+let SNAPS=[],SNID=0;try{const s=JSON.parse(localStorage.getItem('wuwaDiceSnaps'));if(s&&s.opp===OPP_ID){SNAPS=s.list||[];SNID=s.id||0;}}catch(e){}
+const SNF=['tPts','oppHp','turnNo','phase','diff','heat','marks','elixNum','cursed'];
+function saveSnaps(){try{localStorage.setItem('wuwaDiceSnaps',JSON.stringify({opp:OPP_ID,list:SNAPS,id:SNID}));}catch(e){SNAPS=SNAPS.slice(-20);}}
+function pushSnap(){const id=++SNID;SNAPS.push({id,s:JSON.stringify({T,f:Object.fromEntries(SNF.map(k=>[k,$(k).value])),FLAGS,EVB,MATCH})});if(SNAPS.length>60)SNAPS.shift();saveSnaps();return id;}
+function restoreSnap(id){
+  const k=SNAPS.findIndex(x=>x.id===id);if(k<0)return;
+  const s=JSON.parse(SNAPS[k].s);SNAPS=SNAPS.slice(0,k);saveSnaps();
+  T=s.T;for(const[f,v]of Object.entries(s.f))$(f).value=v;FLAGS=s.FLAGS;EVB=s.EVB||0;MATCH=s.MATCH;saveLog();
+  keepMask=null;curSlot=-1;clearOut();renderAll();
+  toast('그 굴림으로 돌아왔어요. 잘못 넣은 주사위를 눌러 고치세요');
+  setTimeout(autoCalc,50);
+}
+function backOne(){if(!SNAPS.length)return;restoreSnap(SNAPS[SNAPS.length-1].id);}
+function applyChoice(o,c,force){
+  DD={dmg:0,adv:false};const SID=pushSnap();const doSettle=force?force==='settle':(o.win||!o.cont);
+  const TN=+$('turnNo').value||1;if(!MATCH.cur.length)MATCH.hp0=curHp();
+  const imm=Math.round(o.N.dmgT||0);const ent=rollEntry(o.k.keep.map(x=>x.i),o.k.r.pts,o.k.r.combo,false);ent.sid=SID;if(imm)ent.dmg=imm;MATCH.cur.push(ent);saveLog();
+  const ev=everlightEvent({kept:o.k.keep.length,combo:!!o.k.r.combo&&!doSettle,rolled:rollingIdx().length,settle:false});
+  if(doSettle){const e2=everlightEvent({settle:true,kinds:bitCount(o.N.nums||0)});ev.push(...e2);ev.dmg+=e2.dmg;}
+  if(ev.dmg){ent.dmg=(ent.dmg||0)+Math.round(ev.dmg);saveLog();} // 표식 2·깜박이는 등불 피해도 기록에 표시
+  if(ev.length)setTimeout(()=>toast('휘장 임무 완료 · '+ev.join(' / ')),60);
+  if(doSettle){
+    const D=oppDamage(o.N,c),v=Math.round(D.score);
+    $('turnNo').value=(+$('turnNo').value||1)+1;$('heat').value=(c.em==='flare'&&!o.N.blazing)?(o.N.heat||0):0;FLAGS.lastBust=false;if(o.N.once&&o.N.once.sail)FLAGS.sailUsed=true;
+    const hp0=MATCH.hp0||curHp(),msg=dealDamage(D.dmg,o.N.comboed),dead=isDead();
+    endTurn('settle',v,hp0,hpEnd(),TN);
+    if(dead){ // 승리: 기록을 지난 대결로 넘기고 같은 상대로 새 대결을 바로 시작
+      startNewMatch();
+      $('out').innerHTML=`<div class="rcard win"><div class="rhead"><span class="rbig">승리! 결산 ${v.toLocaleString()}점</span></div><div class="rsub">새 대결을 시작했어요. 지난 기록은 「지난 대결」에 있어요.</div></div>`;
+      return;}
+    resetTurn(false);startTurnBonus();renderAll();
+    $('out').innerHTML=`<div class="rcard win"><div class="rhead"><span class="rbig">결산 ${v.toLocaleString()}점</span><span class="rmet">${msg}</span></div><div class="rsub">상대 턴이 끝나면 다음 굴림의 눈을 입력하세요.</div></div>`;
+    return;
+  }
+  const N=o.N,pe=T.extra||0;
+  const immMsg=imm>0?dealDamage(imm,N.comboed):'';
+  if(isDead()){ // 다시 던지는 중에 즉시 피해(군무·등불·표식 2)로 상대 HP가 0이 되면 그 자리에서 대결 종료
+    const hp0=MATCH.hp0||curHp();endTurn('kill',0,hp0,0,TN);startNewMatch();
+    $('out').innerHTML=`<div class="rcard win"><div class="rhead"><span class="rbig">승리! 즉시 피해로 상대를 쓰러뜨렸어요</span></div><div class="rsub">새 대결을 시작했어요. 지난 기록은 「지난 대결」에 있어요.</div></div>`;
+    return;}
+  T={evbTurn:T.evbPend||T.evbTurn||0,extra:N.extra||0,t:0,rolling:N.rolling.slice(),faces:arr(0),prev:N.prev.slice(),keeps:N.keeps,dmgT:0,once:{...N.once},odd:N.odd,even:N.even,comboed:N.comboed,rollIdx:N.rollIdx,elixUsed:N.elixUsed||0,elixFree:N.elixFree||0,laurelOff:N.laurelOff,goldveinOff:N.goldveinOff,kind4:N.kind4,nums:N.nums};
+  $('tPts').value=Math.round(N.t);if(c.em==='flare')$('heat').value=N.blazing?heatCap(c):N.heat;
+  keepMask=null;curSlot=-1;clearOut();renderAll();
+  setTimeout(autoCalc,30); // 월계관처럼 눈이 자동으로 정해지는 주사위만 남았으면 바로 계산
+  toast((N.extra||0)>pe?'벨라크 효과: 하얀 주사위 1개 추가!':imm>0?`즉시 피해 ${imm} · ${immMsg}`:`${N.rolling.filter(Boolean).length}개를 다시 던지고 눈을 입력하세요`);
+}
+
+// ======================= 준비 접기 =======================
+let setupOpen=localStorage.getItem('wuwaDiceSetupOpen')!=='0';
+if(!localStorage.getItem(LS))setupOpen=true;
+function renderSetupSum(){
+  const o=OPP[OPP_ID];
+  if(!$('ssMini'))$('setupSum').innerHTML='<span class="mini" id="ssMini"></span><span class="arrow"><span id="ssLab"></span><i class="chev"></i></span>'; // 화살표는 다시 만들지 않아야 회전이 부드럽게 보임
+  $('ssMini').innerHTML=`${L.sq.map(id=>`<img src="${icD(id)}" alt="">`).join('')}<span class="sep"></span><img src="${icE(L.em,L.lv)}" alt="">${L.cu.filter(x=>x!=='none').map(id=>`<img src="${icC(id)}" alt="">`).join('')}<span class="sep"></span>${OPP_ID==='none'?'<span class="lab">상대 없음</span>':`<img class="face" src="${icN(OPP_ID)}" alt="">`}`;$('ssLab').textContent=setupOpen?'접기':'덱·상대 바꾸기';
+  $('setupSum').classList.toggle('open',setupOpen);$('setupBox').classList.toggle('closed',!setupOpen);$('setupBox').style.display='';
+}
+$('setupSum').onclick=()=>{setupOpen=!setupOpen;localStorage.setItem('wuwaDiceSetupOpen',setupOpen?'1':'0');renderSetupSum();};
+
+// ======================= 시작 =======================
+function saveLive(){try{localStorage.setItem('wuwaDiceLive',JSON.stringify({opp:OPP_ID,T,f:Object.fromEntries(['tPts','oppHp','turnNo','phase','diff','heat','marks','elixNum','cursed'].map(k=>[k,$(k).value])),FLAGS,EVB}));}catch(e){}}
+function loadLive(){try{const s=JSON.parse(localStorage.getItem('wuwaDiceLive'));if(!s||s.opp!==OPP_ID||!s.T)return;T=s.T;for(const[k,v]of Object.entries(s.f))$(k).value=v;Object.assign(FLAGS,s.FLAGS||{});EVB=s.EVB||0;}catch(e){}}
+function renderAll(){if(T.rolling.length!==NS())T=newTurnState();renderDeck();renderOpp();renderStrat();renderExtras();renderBoard();renderSetupSum();renderLog();saveLive();}
+{$('strat').value='win';$('marks').value=+localStorage.getItem('wuwaDiceMarks')||0;$('diff').value=+localStorage.getItem('wuwaDiceDiff')||0;FLAGS.cookware=localStorage.getItem('wuwaDiceCook')==='1';}
+loadLive();
+renderAll();
+
+// ======================= 마우스 호버 설명창 (브라우저 기본 툴팁 대신) =======================
+(function(){
+  if(!(window.matchMedia&&matchMedia('(hover:hover)').matches))return;
+  const tip=document.createElement('div');tip.className='tip';document.body.appendChild(tip);
+  let cur=null,timer=0;
+  const place=el=>{const r=el.getBoundingClientRect(),tw=tip.offsetWidth,th=tip.offsetHeight,m=8;
+    let x=r.left+r.width/2-tw/2;x=Math.max(m,Math.min(window.innerWidth-tw-m,x));
+    let y=r.top-th-8,below=false;if(y<m){y=r.bottom+8;below=true;}
+    tip.style.left=x+'px';tip.style.top=y+'px';tip.classList.toggle('below',below);
+    tip.style.setProperty('--ax',Math.max(12,Math.min(tw-12,r.left+r.width/2-x))+'px');};
+  const hide=()=>{clearTimeout(timer);cur=null;tip.classList.remove('show');};
+  document.addEventListener('mouseover',e=>{
+    let el=e.target.closest&&e.target.closest('[title],[data-tip]');
+    if(!el){if(cur)hide();return;}
+    if(el.hasAttribute('title')){const t=el.getAttribute('title');el.removeAttribute('title');if(t)el.dataset.tip=t;}
+    if(el===cur||!el.dataset.tip)return;
+    cur=el;clearTimeout(timer);tip.classList.remove('show');
+    timer=setTimeout(()=>{if(cur!==el)return;tip.textContent=el.dataset.tip;place(el);tip.classList.add('show');},280);
+  });
+  document.addEventListener('mouseout',e=>{if(cur&&!cur.contains(e.relatedTarget))hide();});
+  ['scroll','mousedown','keydown'].forEach(t=>window.addEventListener(t,hide,true));
+})();
+
+window.__wuwaBoot=true;
+</script>
+</body>
+</html>
