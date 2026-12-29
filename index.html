@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Od+ksCjrrhBZZIorI22eO3vhxcxsdIQt0o1PcBzP1eU='; style-src 'unsafe-inline'; img-src 'self'; connect-src 'none'; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-BFLAV181JAq4d8rS6BYLMH8pjFGCgMDblbQW4e12Sik='; style-src 'unsafe-inline'; img-src 'self'; connect-src 'none'; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>명조 주사위 도우미</title>
@@ -1908,7 +1908,7 @@ try{MATCH=JSON.parse(localStorage.getItem('wuwaDiceMatch'));}catch(e){}
 try{HIST=JSON.parse(localStorage.getItem('wuwaDiceHistory'))||[];}catch(e){HIST=[];}
 if(!MATCH||!MATCH.turns)MATCH=newMatchObj();
 function saveLog(){localStorage.setItem('wuwaDiceMatch',JSON.stringify(MATCH));localStorage.setItem('wuwaDiceHistory',JSON.stringify(HIST.slice(0,30)));}
-function archiveMatch(){SNAPS=[];saveSnaps();if(MATCH.turns.length||MATCH.cur.length){HIST.unshift(MATCH);HIST=HIST.slice(0,30);}MATCH=newMatchObj();saveLog();}
+function archiveMatch(){SNAPS=[];saveSnaps();if(MATCH.turns.length||MATCH.cur.length){if(MATCH.cur.length)MATCH.curN=+$('turnNo').value||1;HIST.unshift(MATCH);HIST=HIST.slice(0,30);}MATCH=newMatchObj();saveLog();}
 function rollEntry(keepIdx,pts,combo,bust){const sq=sqList();return{f:rollingIdx().map(i=>[sq[i],T.faces[i],keepIdx.includes(i)?1:0]),pts:Math.round(pts||0),combo:combo?1:0,bust:bust?1:0};}
 function endTurn(kind,score,hp0,hp1,n){
   MATCH.turns.push({n:n||+$('turnNo').value||1,kind,score:Math.round(score||0),hp0:Math.round(hp0||0),hp1:Math.round(hp1||0),rolls:MATCH.cur});
@@ -1920,16 +1920,16 @@ const curHp=()=>$('oppHp').value===''?oppMaxHp():+$('oppHp').value;
 const hpEnd=()=>DD.adv?0:curHp(); // 단계를 넘겼으면 기록에는 「→ 0」
 const isDead=()=>$('oppHp').value!==''&&+$('oppHp').value<=0;
 function rollsHtml(rs,ed){return `<div class="lg-rolls">${rs.map(r=>`<div class="lg-roll ${ed&&r.sid&&SNAPS.some(x=>x.id===r.sid)?'ed':''}" data-sid="${ed&&r.sid||''}">${r.f.map(([t,f,k])=>f?pip(f,k?'k':''):'').join('')}<span class="g ${r.combo?'c':''}">${r.bust?'무효':r.combo?`콤보 +${r.pts}`:`+${r.pts}`}${r.dmg?` · 피해 ${r.dmg}`:''}</span></div>`).join('')}</div>`;}
-function turnsHtml(m,ed){
+function turnsHtml(m,ed,past){
   const rows=[];
   for(const t of m.turns)rows.push(`<div class="lg-turn"><div class="lg-top"><span class="n">${t.n}턴</span><span class="r ${t.kind==='kill'?'settle':t.kind}">${t.kind==='settle'?`결산 ${t.score.toLocaleString()}`:t.kind==='kill'?'격파':'무효'}</span>${t.hp0?`<span class="hp">상대 HP ${t.hp0.toLocaleString()} → ${t.hp1.toLocaleString()}</span>`:''}</div>${rollsHtml(t.rolls,ed)}</div>`);
-  if(m.cur&&m.cur.length)rows.push(`<div class="lg-turn"><div class="lg-top"><span class="n">${$('turnNo').value}턴</span><span class="r live">진행 중</span></div>${rollsHtml(m.cur,ed)}</div>`);
+  if(m.cur&&m.cur.length)rows.push(`<div class="lg-turn"><div class="lg-top"><span class="n">${past?(m.curN?m.curN+'턴':'마지막 턴'):$('turnNo').value+'턴'}</span><span class="r live">${past?'중단':'진행 중'}</span></div>${rollsHtml(m.cur,ed)}</div>`);
   return rows.join('')||'<div class="lg-empty">기록 없음</div>';
 }
 function renderLog(){
   const on=OPP_ID!=='none'?oppName(OPP_ID).name:'상대 없음';
   const past=HIST.map((m,i)=>{const n=OPP[m.opp]?oppName(m.opp).name:'상대 없음';const d=new Date(m.t0);
-    return `<details class="lg-match"><summary><span class="${m.result==='win'?'w':''}">${m.result==='win'?'승리':'중단'}</span><span>${esc(n)} · ${m.turns.length}턴 · 총 결산 ${Math.round(m.total).toLocaleString()}</span><span class="d">${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</span></summary>${turnsHtml({...m,cur:[]})}</details>`;}).join('');
+    return `<details class="lg-match"><summary><span class="${m.result==='win'?'w':''}">${m.result==='win'?'승리':'중단'}</span><span>${esc(n)} · ${m.turns.length+(m.cur&&m.cur.length?1:0)}턴 · 총 결산 ${Math.round(m.total).toLocaleString()}</span><span class="d">${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</span></summary>${turnsHtml(m,false,true)}</details>`;}).join('');
   $('logPanel').innerHTML=`<div class="lg-hd"><b>전투 기록</b><span>${esc(on)} · ${MATCH.turns.length}턴 · 총 결산 ${Math.round(MATCH.total).toLocaleString()}${MATCH.result==='win'?' · 승리':''}</span></div>${turnsHtml(MATCH,true)}
    ${HIST.length?`<details class="lg-past"><summary>지난 대결 ${HIST.length}개</summary>${past}<button id="lgClear" style="font-size:12px;color:var(--sub);margin-top:6px">지난 기록 지우기</button></details>`:''}`;
   $('logPanel').querySelectorAll('.lg-roll.ed').forEach(el=>el.onclick=()=>{const id=+el.dataset.sid,k=SNAPS.findIndex(x=>x.id===id),n=SNAPS.length-k;if(n>1){ask(`이 굴림으로 돌아갈까요?\n아래의 굴림 ${n-1}개 기록이 지워져요.`,'고치기',true).then(v=>{if(v)restoreSnap(id);});return;}restoreSnap(id);});
