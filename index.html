@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-j9JFiyoxzKQrjTnC/mnARtDjEVElu0Z1XuPBcOuTuO8='; style-src 'unsafe-inline'; img-src 'self'; connect-src 'none'; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AL7thLhUFirSIMdubHjnapPXjt8Gu+bwsKJwOqNl8OE='; style-src 'unsafe-inline'; img-src 'self'; connect-src 'none'; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>명조 주사위 도우미</title>
@@ -563,6 +563,13 @@ body{background:transparent!important}
 .fsrc .sl{display:flex;align-items:center;gap:8px;background:#0000004d;border:1px solid #ffffff14;border-radius:3px;padding:5px 10px;font-size:12.5px;margin-top:4px}
 .fsrc .sl i{flex:none;width:9px;height:9px;border:2px solid var(--acc);border-radius:50% 50% 50% 0;transform:rotate(-45deg);margin:0 2px 2px}
 /* ===== /WW-THEME ===== */
+
+.grid.opp3{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.grid.opp3 .card{flex-direction:column;align-items:center;text-align:center;gap:6px;padding:10px 3px 9px}
+.grid.opp3 .card.opp img{width:56px;height:56px}
+.grid.opp3 .card .body{width:100%}
+.grid.opp3 .card .nick{font-size:10.5px;min-height:14px;line-height:14px}
+.grid.opp3 .card.opp .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;letter-spacing:-.02em}
 </style>
 </head>
 <body>
@@ -1584,10 +1591,14 @@ function renderOpp(){
   const mx=oppMaxHp();$('oppHp').placeholder=mx?String(mx):'-';
 }
 function pickOpp(){
-  const it=id=>{const n=oppName(id);return{k:id,t:n.name,nick:(n.rank?`랭크 ${n.rank}`:'')+(n.rank&&n.nick?' · ':'')+n.nick,img:icN(id),cls:'opp',sel:OPP_ID===id};};
+  // 3칸 세로 카드. 랭크 상대는 위쪽 「랭크」 구역에 랭크 순으로, 나머지는 이름순
+  const it=id=>{const n=oppName(id);return{k:id,t:n.name,rank:+n.rank||0,nick:n.rank?`랭크 ${n.rank}`:(n.nick||' '),img:icN(id),cls:'opp',sel:OPP_ID===id};};
   const all=OPPL.filter(x=>x[0]!=='none').map(x=>it(x[0]));
-  pickerGrid('상대',withEquipped(all,OPP_ID!=='none'?[OPP_ID]:[],byName).map(s=>({...s,title:s.title==='장착 중'?'선택 중':s.title==='전체'?'전체':s.title,gcls:'compact'})),k=>{
+  const cur=all.filter(x=>x.sel),rest=all.filter(x=>!x.sel);
+  const secs=[{title:'선택 중',items:cur},{title:'랭크',items:rest.filter(x=>x.rank).sort((a,b)=>a.rank-b.rank)},{title:'일반',items:rest.filter(x=>!x.rank).sort(byName)}].filter(s=>s.items.length).map(s=>({...s,gcls:'opp3'}));
+  pickerGrid('상대',secs,k=>{
     OPP_ID=k;localStorage.setItem('wuwaDiceOpp',k);archiveMatch();MSQ=null;saveMSQ();$('marks').value=0;$('heat').value=0;$('turnNo').value=1;localStorage.setItem('wuwaDiceMarks',0);EVB=0;FLAGS.sailUsed=false;FLAGS.lastBust=false;$('phase').value=1;$('diff').value=+localStorage.getItem('wuwaDiceDiff')||0;$('oppHp').value=oppMaxHp()||'';$('cursed').value=-1;resetTurn(true);renderAll();});
+  requestAnimationFrame(()=>$('pkBody').querySelectorAll('.opp3 .card .t').forEach(t=>{let f=13;while(t.scrollWidth>t.clientWidth&&f>10){f-=.5;t.style.fontSize=f+'px';}}));
 }
 
 function renderMatchSq(){
