@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vJ1itZFRb5I5F7rfMAFpj63SIVM0FpdUzMBi3rJMVZw='; style-src 'unsafe-inline'; img-src 'self'; connect-src 'none'; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CBM2I9NgSnX2ImrZOPurglYQR2V+PPXJ+tvm4knYTXo='; style-src 'unsafe-inline'; img-src 'self'; connect-src 'none'; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>명조 주사위 도우미</title>
@@ -1393,10 +1393,10 @@ function* evalIter(ks,S1,c,D,mode,K,KU){KU=KU||K;
         b=s/nSim;bU=su/nSim;err=1.96*Math.sqrt(Math.max(0,s2/nSim-b*b)/nSim);turnBust=bb/nSim;winNow=ww/nSim;}
     }
     const cont=b>a;
-    rows.push({k,N,sv,a,b,aU,bU,err,win,bp,cont,turnBust:cont?turnBust:0,winNow:cont?winNow:(win?1:0),wn:winNow,best:Math.max(a,b),bestU:cont?bU:aU});
+    rows.push({k,N,sv,raw:win?oppDamage(N,{...c,hp:0}).score:0,a,b,aU,bU,err,win,bp,cont,turnBust:cont?turnBust:0,winNow:cont?winNow:(win?1:0),wn:winNow,best:Math.max(a,b),bestU:cont?bU:aU});
     yield rows.length/ks.length;
   }
-  rows.sort((x,y)=>y.best-x.best||(!x.cont&&!y.cont?y.sv-x.sv:0)||x.k.keep.length-y.k.keep.length);
+  rows.sort((x,y)=>(x.win&&y.win?y.raw-x.raw:0)||y.best-x.best||(!x.cont&&!y.cont?y.sv-x.sv:0)||x.k.keep.length-y.k.keep.length);
   return rows;
 }
 function evaluate(ks,S1,c,D,mode,K,KU){const it=evalIter(ks,S1,c,D,mode,K,KU);let r;while(!(r=it.next()).done);return r.value;}
