@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-BFLAV181JAq4d8rS6BYLMH8pjFGCgMDblbQW4e12Sik='; style-src 'unsafe-inline'; img-src 'self'; connect-src 'none'; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-sUKJyghp55tkVSiSrUtgR8CSrAlS9GiKsLxUXgsQLKI='; style-src 'unsafe-inline'; img-src 'self'; connect-src 'none'; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>명조 주사위 도우미</title>
@@ -613,7 +613,7 @@ body{background:transparent!important}
     <div class="extras" id="extras"></div>
     <div class="board" id="board"></div>
     <div class="pad" id="pad"></div>
-    <div class="tools"><button id="btnBack" title="직전 굴림 상태로 돌아가서 잘못 넣은 눈을 고칩니다">↶ 되돌리기</button><span style="flex:1"></span><button id="btnUndo">⌫ 지우기</button><button id="btnClear">초기화</button></div>
+    <div class="tools"><button id="btnBack" title="직전 굴림 상태로 돌아가서 잘못 넣은 눈을 고칩니다">↶ 되돌리기</button><span style="flex:1"></span><button id="btnRand" title="게임에서 굴린 것처럼 무작위 눈을 넣습니다">🎲 무작위</button><button id="btnUndo">⌫ 지우기</button><button id="btnClear">초기화</button></div>
     <div class="result" id="out"><div class="outph">주사위를 눌러 나온 눈을 입력하세요</div></div>
   </section>
   <section class="panel" id="logPanel"></section>
@@ -1797,6 +1797,15 @@ function enterFace(f){
 function undoFace(){const al=+$('elixNum').value?laurelAuto():-1;const r=rollingIdx().filter(i=>T.faces[i]&&i!==al);if(!r.length)return;const i=r[r.length-1];T.faces[i]=0;curSlot=i;keepMask=null;clearOut();renderBoard();}
 $('btnClear').onclick=()=>{T.faces=arr(0);curSlot=-1;keepMask=null;clearOut();renderBoard();};
 $('btnUndo').onclick=()=>undoFace();
+// 무작위: 굴릴 주사위에 게임과 같은 확률로 눈을 넣는다. 월계관은 턴 첫 굴림(영약 숫자 미정)이면 2·3·4·6 중 무작위 → 영약 숫자가 되고, 이후 콤보 전까지는 그 숫자로 고정.
+$('btnRand').onclick=()=>{
+  const idx=rollingIdx();if(!idx.length)return;
+  const li=laurelAuto();
+  if(li>=0&&!+$('elixNum').value)$('elixNum').value=[2,3,4,6][Math.floor(Math.random()*4)];
+  const c=mkCtx(),S=ctxT();
+  for(const [i,f] of rollDice(idx,S,c,Math.random,true))T.faces[i]=f;
+  curSlot=-1;keepMask=null;clearOut();renderAll();autoCalc();
+};
 $('btnBack').onclick=()=>backOne();
 $('oppHp').onchange=()=>{renderExtras();autoCalc();};
 function startNewMatch(){archiveMatch();MSQ=null;saveMSQ();$('marks').value=0;localStorage.setItem('wuwaDiceMarks',0);EVB=0;$('turnNo').value=1;$('phase').value=1;$('oppHp').value=oppMaxHp()||'';$('heat').value=0;FLAGS.sailUsed=false;FLAGS.lastBust=false;resetTurn(false);renderAll();}
