@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fl6aPtG1sc9IuGLFx9ncGzXsGK7jUc2vx/Bj3RF/m+8='; style-src 'unsafe-inline'; img-src 'self'; connect-src 'none'; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-j9JFiyoxzKQrjTnC/mnARtDjEVElu0Z1XuPBcOuTuO8='; style-src 'unsafe-inline'; img-src 'self'; connect-src 'none'; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>명조 주사위 도우미</title>
@@ -1476,6 +1476,14 @@ document.querySelectorAll('.modal').forEach(m=>{m.addEventListener('click',e=>{i
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape')document.querySelectorAll('.modal.open').forEach(m=>m.classList.remove('open'));
   if(document.activeElement&&/INPUT|SELECT/.test(document.activeElement.tagName))return;
+  const fm=$('faceModal');
+  if(fm.classList.contains('open')){
+    // 숫자 창이 열려 있으면 키보드 숫자 = 창의 숫자 버튼, Backspace = 앞 주사위로 돌아가기
+    if(/^[1-6]$/.test(e.key)){const b=$('faceGrid').querySelector(`[data-ff="${e.key}"]`);if(b&&!b.disabled){e.preventDefault();b.click();}}
+    else if(e.key==='Backspace'){e.preventDefault();const RI=rollingIdx(),p=RI.indexOf(faceSlot);if(p>0){const j=RI[p-1];T.faces[j]=0;curSlot=j;keepMask=null;clearOut();renderBoard();openFace(j);}}
+    return;
+  }
+  if(document.querySelector('.modal.open'))return;
   if(/^[1-6]$/.test(e.key))enterFace(+e.key);
   if(e.key==='Backspace')undoFace();
 });
