@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iFZuc6A+na53bNPKHlU6qdoS47LDI1M4KBtF7WskDNw='; style-src 'unsafe-inline'; img-src 'self'; connect-src 'none'; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VH320rlrkENkd9JaOMiE5pIfdoltByNv0f91ep8hTDs='; style-src 'unsafe-inline'; img-src 'self'; connect-src 'none'; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>명조 주사위 도우미</title>
@@ -1401,6 +1401,10 @@ function* evalIter(ks,S1,c,D,mode,K,KU){KU=KU||K;
     yield rows.length/ks.length;
   }
   rows.sort((x,y)=>(x.win&&y.win?y.raw-x.raw:0)||y.best-x.best||(!x.cont&&!y.cont?y.sv-x.sv:0)||x.k.keep.length-y.k.keep.length);
+  // 동점 규칙: 1위와 사실상 같은 값(승리 기준 0.5%p, 점수 기준 1% 이내)이면 영약 횟수를 덜 쓰는 선택을 앞에 둔다.
+  if(rows.length>1&&!rows[0].win){const t=rows[0],tol=mode==='win'?0.005:Math.abs(t.best)*0.01,eu=r=>r.N.elixUsed||0;
+    let pick=null;for(const r of rows){if(r===t||r.win||t.best-r.best>tol||eu(r)>=eu(t))continue;if(!pick||eu(r)<eu(pick)||(eu(r)===eu(pick)&&r.best>pick.best))pick=r;}
+    if(pick){rows.splice(rows.indexOf(pick),1);rows.unshift(pick);pick.tieElix=true;}}
   return rows;
 }
 function evaluate(ks,S1,c,D,mode,K,KU){const it=evalIter(ks,S1,c,D,mode,K,KU);let r;while(!(r=it.next()).done);return r.value;}
