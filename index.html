@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-esanHN2PKySWjMUMD4qJmqmc4SlZAp/RROhJj/YeLVI='; style-src 'unsafe-inline'; img-src 'self'; connect-src 'none'; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fl6aPtG1sc9IuGLFx9ncGzXsGK7jUc2vx/Bj3RF/m+8='; style-src 'unsafe-inline'; img-src 'self'; connect-src 'none'; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>명조 주사위 도우미</title>
@@ -304,7 +304,19 @@ details.alts[open] summary::before{content:"▾ ";}
 body{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}input,textarea{-webkit-user-select:text;user-select:text}button{touch-action:manipulation}.status4{grid-template-columns:repeat(3,1fr)!important}.tools button{white-space:nowrap}.card.opp .t{white-space:normal;line-height:1.25}.opt{position:relative}.opt .ot i{position:absolute;top:-9px;right:10px}.opts .opt .ov{margin-top:8px}
 .die.locked .val::after{content:none}
 #pad{display:none!important}
-#faceTitle .fcnt{margin-left:8px;font-size:12px;font-weight:500;opacity:.6}.sheet.face{max-width:420px}#faceTitle{display:flex;align-items:center;gap:8px}#faceTitle img{width:28px;height:28px;object-fit:contain}.facegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:4px 2px 8px}.facegrid button{aspect-ratio:1;border-radius:16px;background:var(--panel2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center}.facegrid button .pip{width:58%;height:58%}.facegrid button.on{border-color:var(--acc);box-shadow:0 0 0 3px #e9c46a40}.facegrid button:disabled{opacity:.2}.facegrid button:active{transform:scale(.95)}
+#faceTitle .fcnt{margin-left:8px;font-size:12px;font-weight:500;opacity:.6}
+.fprog{display:flex;gap:6px;justify-content:center;padding:2px 0 12px;flex-wrap:nowrap}
+.fprog .fp{position:relative;flex:0 1 46px;min-width:0;aspect-ratio:1;border-radius:10px;border:2px solid var(--line);background:var(--panel2);display:flex;align-items:center;justify-content:center;padding:3px;opacity:.45;transition:opacity .15s,border-color .15s,transform .15s}
+.fprog .fp img{width:100%;height:100%;object-fit:contain}
+.fprog .fp.done{opacity:.8}
+.fprog .fp.cur{opacity:1;border-color:var(--acc);box-shadow:0 0 0 3px #e9c46a40;transform:translateY(-2px)}
+.fprog .fp b{position:absolute;right:-5px;bottom:-5px;min-width:18px;height:18px;border-radius:9px;background:var(--acc);color:#1a1a1a;font-size:12px;line-height:18px;text-align:center;padding:0 3px}
+.fprog .fp.cur::after{content:"";position:absolute;left:50%;top:-9px;transform:translateX(-50%);border:5px solid transparent;border-top-color:var(--acc)}
+.fbar{height:4px;border-radius:2px;background:var(--line);margin:-4px 0 12px;overflow:hidden}
+.fbar i{display:block;height:100%;background:var(--acc);transition:width .2s}
+#faceTitle img{transition:transform .15s}
+.fswap #faceTitle img,.fswap #faceGrid{animation:fswap .22s ease-out}
+@keyframes fswap{from{opacity:.2;transform:translateX(14px)}to{opacity:1;transform:none}}.sheet.face{max-width:420px}#faceTitle{display:flex;align-items:center;gap:8px}#faceTitle img{width:28px;height:28px;object-fit:contain}.facegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:4px 2px 8px}.facegrid button{aspect-ratio:1;border-radius:16px;background:var(--panel2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center}.facegrid button .pip{width:58%;height:58%}.facegrid button.on{border-color:var(--acc);box-shadow:0 0 0 3px #e9c46a40}.facegrid button:disabled{opacity:.2}.facegrid button:active{transform:scale(.95)}
 
 /* ======================= 애니메이션 ======================= */
 button{transition:transform .09s ease,background-color .15s,border-color .15s,opacity .15s,box-shadow .2s}
@@ -601,7 +613,7 @@ body{background:transparent!important}
 <div class="modal" id="picker"><div class="sheet"><div class="hd"><b id="pkTitle"></b><button class="iconbtn" data-close>✕</button></div><div class="bd" id="pkBody"></div><div class="ft" id="pkFoot"></div></div></div>
 
 <div class="modal" id="askModal"><div class="sheet ask"><div class="bd"><p id="askMsg"></p><div class="btn2"><button class="cta ghost" id="askNo">취소</button><button class="cta" id="askOk">확인</button></div></div></div></div>
-<div class="modal" id="faceModal"><div class="sheet face"><div class="hd"><b id="faceTitle"></b><button class="iconbtn" data-close>✕</button></div><div class="bd"><div class="facegrid" id="faceGrid"></div></div></div></div>
+<div class="modal" id="faceModal"><div class="sheet face"><div class="hd"><b id="faceTitle"></b><button class="iconbtn" data-close>✕</button></div><div class="bd"><div class="fprog" id="faceProg"></div><div class="facegrid" id="faceGrid"></div></div></div></div>
 <div class="modal" id="savedModal"><div class="sheet saved"><div class="hd"><b>저장한 덱</b><button class="iconbtn" data-close>✕</button></div><div class="savebar"><input id="saveName" maxlength="20" placeholder="덱 이름"><button class="fbtn" id="saveDo">지금 덱 저장</button></div><div class="bd" id="savedBody"></div></div></div>
 <div class="modal" id="recModal"><div class="sheet"><div class="hd"><b>추천 덱</b><button class="iconbtn" data-close>✕</button></div><div class="bd" id="recBody"></div></div></div>
 <div class="toast" id="toast"></div>
@@ -1725,6 +1737,14 @@ function openFace(i){
   const laurelFirst=i===laurelAuto(); // 월계관은 영약 숫자(2·3·4·6)만
   const RI=rollingIdx(),pos=RI.indexOf(i);
   $('faceTitle').innerHTML=`<img src="${icD(id)}" alt="">${esc(shortName(SQM[id].ko))}${pos>=0&&RI.length>1?`<span class="fcnt">${pos+1}/${RI.length}</span>`:''}`;
+  // 진행 띠: 이번에 던진 주사위를 순서대로 보여 주고, 지금 입력할 칸을 강조
+  const done=RI.filter(j=>T.faces[j]).length;
+  $('faceProg').innerHTML=RI.length>1?RI.map(j=>`<button class="fp ${j===i?'cur':T.faces[j]?'done':''}" data-fp="${j}" aria-label="${j+1}번째 주사위"><img src="${icD(sqList()[j])}" alt="">${T.faces[j]?`<b>${T.faces[j]}</b>`:''}</button>`).join(''):'';
+  $('faceProg').style.display=RI.length>1?'':'none';
+  let bar=$('faceBar');if(!bar){bar=document.createElement('div');bar.className='fbar';bar.id='faceBar';bar.innerHTML='<i></i>';$('faceProg').after(bar);}
+  bar.style.display=RI.length>1?'':'none';bar.firstChild.style.width=(RI.length?done/RI.length*100:0)+'%';
+  $('faceProg').querySelectorAll('[data-fp]').forEach(b=>b.onclick=()=>openFace(+b.dataset.fp));
+  const sh=$('faceModal').querySelector('.sheet');if($('faceModal').classList.contains('open')){sh.classList.remove('fswap');void sh.offsetWidth;sh.classList.add('fswap');}
   $('faceGrid').innerHTML=[1,2,3,4,5,6].map(f=>`<button data-ff="${f}" class="${T.faces[i]===f?'on':''}" ${laurelFirst&&![2,3,4,6].includes(f)?'disabled':''}>${pip(f)}</button>`).join('');
   $('faceGrid').querySelectorAll('[data-ff]').forEach(b=>b.onclick=()=>{
     const f=+b.dataset.ff;
