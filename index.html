@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CBM2I9NgSnX2ImrZOPurglYQR2V+PPXJ+tvm4knYTXo='; style-src 'unsafe-inline'; img-src 'self'; connect-src 'none'; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5sUHODBnIP9S9/TnPcWCBC9rHwq1cUHz/bACAg+D1jQ='; style-src 'unsafe-inline'; img-src 'self'; connect-src 'none'; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>명조 주사위 도우미</title>
@@ -1382,7 +1382,7 @@ function* evalIter(ks,S1,c,D,mode,K,KU){KU=KU||K;
     const win=c.hp>0&&oppDamage(N,c).dmg+evm.now>=c.hp;
     // 승리표는 100점 단위로 반올림하므로, 못 쓰러뜨리는 결산이 반올림으로 「승리」 칸에 들어가지 않게 한 칸 아래로 묶는다
     if(c.hp>0&&!win){const G=window.WIN_G||100;sv=Math.min(sv,(Math.ceil(c.hp/G)-.5)*G-1);}
-    const bp=win?0:bustProbN(N,c,D);
+    const bp=bustProbN(N,c,D); // 승리 결산이 가능해도 「다시 던지기」 버튼에 실제 무효 확률을 보여 줌
     let a,b=-1,aU,bU=-1,err=0,turnBust=0,winNow=0;
     const sfut=evm.stop-evm.now;const sv2=dv(sv,evm.now,sfut);
     if(mode==='win'){a=pol.ws(sv2);aU=polU.ws(sv2);}else a=aU=sv2;
@@ -1703,7 +1703,7 @@ function renderStatus(){liveHeat();
   let bp=null,bsub='',N=null;
   try{const D=baseDP(c);
     if(REC){N=REC.N;const a1=Math.round(N.t),s1=Math.round(oppDamage(N,{...c,hp:0}).score);$('tPtsSub').innerHTML=s1!==a1?`결산 시 <em>${s1.toLocaleString()}</em>`:'&nbsp;';
-      if(REC.cont&&!REC.win){bp=REC.bp;bsub=`${N.rolling.filter(Boolean).length}개 다시 던질 때`;}else{bp=REC.b<0?null:bustProbN(N,c,D);bsub=bp==null?'결산 추천':`${N.rolling.filter(Boolean).length}개 다시 던질 때`;}}
+      if(REC.cont&&!REC.win){bp=REC.bp;bsub=`${N.rolling.filter(Boolean).length}개 다시 던질 때`;}else{bp=REC.b<0&&!REC.win?null:bustProbN(N,c,D);bsub=bp==null?'결산 추천':`${N.rolling.filter(Boolean).length}개 다시 던질 때`;}}
     else{const sc=Math.round(oppDamage(S,{...c,hp:0}).score);$('tPtsSub').innerHTML=Math.round(S.t)>0&&sc>0&&sc!==Math.round(S.t)?`결산 시 <em>${sc.toLocaleString()}</em>`:'&nbsp;';const n=rollingIdx().length;bp=bustProbN(S,c,D);bsub=`${n}개 던질 때`;N=S;}
   }catch(e){}
   const bt=$('bustTxt');if(bp==null){bt.textContent='-';bt._v=null;}else tweenNum(bt,bp*100,v=>v.toFixed(1)+'%',300);bt.className=bp==null?'':bp<.1?'lo':bp<.3?'mid':'hi';$('bustSub').textContent=bsub||'\u00a0';
